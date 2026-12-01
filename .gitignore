@@ -33,4 +33,15 @@ students.txt
 marks_editor/
 supabase_setup.sql
 sync_to_supabase.js
-"$p" 
+scratch/
+*.patch
+/*.pdf
+Transcript_*.pdf
+.env.*
+!.env.example
+.vercel
+coverage/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+Thumbs.db
