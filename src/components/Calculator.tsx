@@ -198,7 +198,10 @@ export const Calculator = ({
       (s3Stats.filledCount === 6 && s4Stats.filledCount === 6 && s5Stats.filledCount === 6)
     )
   );
-  const isPartial = totalCompletedCount > 0 && !isConcrete;
+  const partialSem = ([[3, s3Stats], [4, s4Stats], [5, s5Stats]] as const)
+    .filter(([, st]) => st.filledCount > 0 && st.filledCount < 6)
+    .map(([n]) => n)
+    .pop() ?? null;
   const missingCount = (s1Stats.filledCount < 6 ? 6 - s1Stats.filledCount : 0) + 
                        (s2Stats.filledCount < 6 ? 6 - s2Stats.filledCount : 0);
 
@@ -518,7 +521,7 @@ export const Calculator = ({
               </div>
             ) : (
               <div className="px-4 py-2 rounded-xl bg-white text-black border-2 border-black shadow-[3px_3px_0px_0px_#000]">
-                <TentativeCGPA cgpa={cgpa} isPartialSem3={isPartial} missingCount={missingCount} size="sm" />
+                <TentativeCGPA cgpa={cgpa} partialSem={partialSem} missingCount={missingCount} size="sm" />
               </div>
             )}
           </div>

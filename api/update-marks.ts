@@ -20,9 +20,7 @@ export default async function handler(req: Request) {
 
   const supabaseUrl = (globalThis as any).process?.env?.VITE_SUPABASE_URL ?? '';
   const supabaseKey = (globalThis as any).process?.env?.VITE_SUPABASE_ANON_KEY ?? '';
-  const serviceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY
-    ?? (globalThis as any).process?.env?.VITE_SUPABASE_SERVICE_ROLE_KEY
-    ?? '';
+  const serviceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY ?? '';
 
   try {
     // ── Authentication ───────────────────────────────────────────────────────
@@ -98,11 +96,12 @@ export default async function handler(req: Request) {
       });
     }
 
-    // ── Valid subject IDs (Semesters 1, 2, and 3) ────────────────────────────
+    // ── Valid subject IDs (Semesters 1 to 4) ────────────────────────────
     const validSubjects = [
       'cs351','cs353','cs355','cs357','cs359','cs361',
       'cs352','cs354','cs356','cs358','cs360','cs362',
       'cs451','cs453','cs455','cs457','cs459','cs461',
+      'cs452','cs454','cs456','cs458','cs460','cs462',
     ];
 
     const patchPayload: Record<string, any> = {};

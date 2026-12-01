@@ -45,6 +45,14 @@ const SUBJECTS_DATA: SubjectInfo[] = [
   { id: "cs457", code: "CS-457", name: "Multivariable Calculus", teacher: "Mr. Muhammad Aslam", semester: 3, credits: 3 },
   { id: "cs459", code: "CS-459", name: "Probability & Statistics", teacher: "Dr. Humera Bashir", semester: 3, credits: 3 },
   { id: "cs461", code: "CS-461", name: "Urdu", teacher: "Mr. M. Salman", semester: 3, credits: 2 },
+
+  // 4th Semester
+  { id: "cs452", code: "CS-452", name: "Database Management Systems", teacher: "Dr. S. M. Khalid", semester: 4, credits: 4 },
+  { id: "cs454", code: "CS-454", name: "Computer Architecture", teacher: "Mr. Farid Alvi", subTeacher: "Mr. Hussaini", semester: 4, credits: 3 },
+  { id: "cs456", code: "CS-456", name: "Theory of Automata", teacher: "Ms. Madiha Khurram", semester: 4, credits: 3 },
+  { id: "cs458", code: "CS-458", name: "Software Project Management", teacher: "Dr. Humera Azam", semester: 4, credits: 3 },
+  { id: "cs460", code: "CS-460", name: "Data Communication & Networking", teacher: "Mr. Mukesh Kumar Rathi", semester: 4, credits: 3 },
+  { id: "cs462", code: "CS-462", name: "Introduction to Management", teacher: "Ms. Ayema Nighat Lodhi", semester: 4, credits: 2 },
 ];
 
 const ALL_SUBJECTS = "All Subjects Overview";
@@ -77,7 +85,7 @@ export const countMissingInSem = (student: any, sem: number): number => {
 };
 
 interface ResultsPortalProps {
-  onPrefill?: (s1: Record<string, number | ''>, s2: Record<string, number | ''>, s3?: Record<string, number | ''>) => void;
+  onPrefill?: (s1: Record<string, number | ''>, s2: Record<string, number | ''>, s3?: Record<string, number | ''>, s4?: Record<string, number | ''>) => void;
 }
 
 export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
@@ -712,13 +720,14 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
                 className="w-full pl-12 pr-10 py-3.5 rounded-2xl border border-border bg-surface/60 focus:bg-surface text-textMain outline-none focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500 transition-all font-medium appearance-none shadow-sm cursor-pointer relative text-base sm:text-sm touch-manipulation"
               >
                 <option value={ALL_SUBJECTS} className="font-bold text-brand-600">
-                  All Courses (Semesters 1 – 3 Overview)
+                  All Courses (Semesters 1 – 4 Overview)
                 </option>
 
                 <optgroup label="Single Semester Views (All Marks for Semester)">
                   <option value="sem-1">Semester 1 (All 6 Courses + GPA)</option>
                   <option value="sem-2">Semester 2 (All 6 Courses + GPA)</option>
-                  <option value="sem-3">Semester 3 (All 6 Courses — In Progress)</option>
+                  <option value="sem-3">Semester 3 (All 6 Courses + GPA)</option>
+                  <option value="sem-4">Semester 4 (All 6 Courses — In Progress)</option>
                 </optgroup>
 
                 <optgroup label="1st Semester — Individual Courses">
@@ -733,8 +742,14 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
                   ))}
                 </optgroup>
 
-                <optgroup label="3rd Semester — Individual Courses (In Progress)">
+                <optgroup label="3rd Semester — Individual Courses">
                   {SUBJECTS_DATA.filter(s => s.semester === 3).map(sub => (
+                    <option key={sub.id} value={sub.id}>{sub.code} - {sub.name}</option>
+                  ))}
+                </optgroup>
+
+                <optgroup label="4th Semester — Individual Courses (In Progress)">
+                  {SUBJECTS_DATA.filter(s => s.semester === 4).map(sub => (
                     <option key={sub.id} value={sub.id}>{sub.code} - {sub.name}</option>
                   ))}
                 </optgroup>
@@ -818,7 +833,7 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
                     : 'bg-white hover:bg-gray-100 text-black'
                 }`}
               >
-                All Courses (18)
+                All Courses (24)
               </button>
               <button
                 onClick={() => {
@@ -857,7 +872,20 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
                     : 'bg-amber-50 hover:bg-amber-100 text-amber-900'
                 }`}
               >
-                Semester 3 (In Progress)
+                Semester 3 (6 + GPA)
+              </button>
+              <button
+                onClick={() => {
+                  setSelectedSubject('sem-4');
+                  setSortConfig({ key: 'sem_gpa', direction: 'desc' });
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap border-2 border-black transition-all shadow-[2px_2px_0px_0px_#000] active:scale-95 cursor-pointer ${
+                  selectedSubject === 'sem-4'
+                    ? 'bg-[#801618] text-white'
+                    : 'bg-amber-50 hover:bg-amber-100 text-amber-900'
+                }`}
+              >
+                Semester 4 (In Progress)
               </button>
               {isSingleSubject && (
                 <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap bg-rose-100 text-[#801618] border-2 border-[#801618]">
@@ -966,6 +994,9 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
                       const sem1Gpa = getStudentSemGpa(student, 1);
                       const sem2Gpa = getStudentSemGpa(student, 2);
                       const sem3Gpa = getStudentSemGpa(student, 3);
+                      const sem4Gpa = getStudentSemGpa(student, 4);
+                      const sem3Missing = countMissingInSem(student, 3);
+                      const sem4Missing = countMissingInSem(student, 4);
                       const sem1Missing = countMissingInSem(student, 1);
                       const sem2Missing = countMissingInSem(student, 2);
 
@@ -1104,7 +1135,7 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
                             </div>
                           ) : (
                             /* All Courses Overview: 3 Clean GPA Metric Badges */
-                            <div className="grid grid-cols-3 gap-2 text-center">
+                            <div className="grid grid-cols-4 gap-2 text-center">
                               <div className="p-2 rounded-xl bg-blue-50/80 border border-blue-200">
                                 <span className="block text-[9px] font-black uppercase text-blue-700 tracking-wider">Sem 1 GPA</span>
                                 <span className="font-mono font-black text-xs sm:text-sm text-blue-900 mt-0.5 block">
@@ -1117,10 +1148,16 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
                                   {sem2Gpa !== null ? sem2Gpa.toFixed(2) + (sem2Missing > 0 ? '*' : '') : '—'}
                                 </span>
                               </div>
+                              <div className="p-2 rounded-xl bg-purple-50/80 border border-purple-200">
+                                <span className="block text-[9px] font-black uppercase text-purple-700 tracking-wider">Sem 3 GPA</span>
+                                <span className="font-mono font-black text-xs sm:text-sm text-purple-900 mt-0.5 block">
+                                  {sem3Gpa !== null ? sem3Gpa.toFixed(2) + (sem3Missing > 0 ? '*' : '') : '—'}
+                                </span>
+                              </div>
                               <div className="p-2 rounded-xl bg-amber-50/80 border border-amber-200">
-                                <span className="block text-[9px] font-black uppercase text-amber-700 tracking-wider">Sem 3</span>
+                                <span className="block text-[9px] font-black uppercase text-amber-700 tracking-wider">Sem 4</span>
                                 <span className="font-mono font-black text-xs sm:text-sm text-amber-900 mt-0.5 block">
-                                  {sem3Gpa !== null ? `${sem3Gpa.toFixed(2)}*` : 'In Progress'}
+                                  {sem4Gpa !== null ? `${sem4Gpa.toFixed(2)}${sem4Missing > 0 ? '*' : ''}` : 'In Progress'}
                                 </span>
                               </div>
                             </div>
@@ -1212,12 +1249,14 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
                                 const semColors: Record<number, string> = {
                                   1: 'bg-blue-50 text-blue-700 border-blue-200',
                                   2: 'bg-green-50 text-green-700 border-green-200',
-                                  3: 'bg-amber-50 text-amber-700 border-amber-200',
+                                  3: 'bg-purple-50 text-purple-700 border-purple-200',
+                                  4: 'bg-amber-50 text-amber-700 border-amber-200',
                                 };
                                 const semBadge: Record<number, string> = {
                                   1: 'bg-blue-100 text-blue-700',
                                   2: 'bg-green-100 text-green-700',
-                                  3: 'bg-amber-100 text-amber-700',
+                                  3: 'bg-purple-100 text-purple-700',
+                                  4: 'bg-amber-100 text-amber-700',
                                 };
                                 const colClass = semColors[sub.semester] || 'bg-surface text-textMuted border-border';
                                 const badgeClass = semBadge[sub.semester] || 'bg-surface text-textMuted';
@@ -1229,7 +1268,7 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
                                   >
                                     <div className="flex flex-col items-end gap-0.5 sm:gap-1">
                                       <span className={`text-[7.5px] sm:text-[9px] font-bold px-1 py-0.2 sm:px-1.5 sm:py-0.5 rounded ${badgeClass} uppercase tracking-wider`}>
-                                        Sem {sub.semester}{sub.semester === 3 ? ' ⚠' : ''}
+                                        Sem {sub.semester}{sub.semester === 4 ? ' ⚠' : ''}
                                       </span>
                                       <div className="flex items-center gap-0.5 sm:gap-1 text-[9px] sm:text-xs font-semibold uppercase tracking-wider">
                                         {sub.code}
@@ -1248,7 +1287,7 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
                                 >
                                   <div className="flex flex-col items-end gap-0.5 sm:gap-1">
                                     <span className="text-[7.5px] sm:text-[9px] font-bold px-1.5 py-0.2 rounded bg-white/20 text-white uppercase tracking-wider">
-                                      {selectedSemNumber === 3 ? 'Tentative' : 'Official'}
+                                      {selectedSemNumber === 4 ? 'Tentative' : 'Official'}
                                     </span>
                                     <div className="flex items-center gap-1 text-[9.5px] sm:text-xs font-black uppercase tracking-wider text-white">
                                       <span>Sem {selectedSemNumber} GPA</span>
@@ -1468,10 +1507,10 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
                   student={selectedStudentModal}
                   initialIsEditing={modalStartEditing}
                   onMarksUpdated={handleMarksUpdated}
-                  onPrefill={(s1, s2, s3) => {
+                  onPrefill={(s1, s2, s3, s4) => {
                     setSelectedStudentModal(null);
                     setModalStartEditing(false);
-                    if (onPrefill) onPrefill(s1, s2, s3);
+                    if (onPrefill) onPrefill(s1, s2, s3, s4);
                   }}
                 />
               </div>

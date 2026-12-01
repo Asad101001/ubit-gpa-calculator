@@ -42,7 +42,6 @@ export default async function handler(req: Request) {
   const supabaseKey = (globalThis as any).process?.env?.VITE_SUPABASE_ANON_KEY ?? '';
   // Service key: used for reading profiles (bypasses RLS row filters) 
   const serviceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY
-    ?? (globalThis as any).process?.env?.VITE_SUPABASE_SERVICE_ROLE_KEY
     ?? supabaseKey;
 
   try {

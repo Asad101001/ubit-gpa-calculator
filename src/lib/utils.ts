@@ -116,3 +116,29 @@ export const SEM5_COURSES = [
   { code: "CS-559", id: "cs559", name: "Civics & Community Engagement", credits: 2, type: "Soft Skills", instructor: "TBA" },
   { code: "CS-575", id: "cs575", name: "Mobile Application Development", credits: 3, type: "Programming", instructor: "TBA" }
 ];
+
+export interface CatalogCourse {
+  code: string;
+  id: string;
+  name: string;
+  credits: number;
+  type: string;
+  instructor: string;
+  subInstructor?: string;
+  sem: number;
+}
+
+export const DB_SEMESTERS: { sem: number; courses: typeof SEM1_COURSES }[] = [
+  { sem: 1, courses: SEM1_COURSES },
+  { sem: 2, courses: SEM2_COURSES },
+  { sem: 3, courses: SEM3_COURSES },
+  { sem: 4, courses: SEM4_COURSES },
+];
+
+export const DB_COURSES: CatalogCourse[] = DB_SEMESTERS.flatMap(({ sem, courses }) =>
+  courses.map(c => ({ ...c, sem }))
+);
+
+export const VALID_DB_SUBJECTS: ReadonlySet<string> = new Set(DB_COURSES.map(c => c.id));
+
+export const LATEST_EDITABLE_SEM = DB_SEMESTERS[DB_SEMESTERS.length - 1].sem;

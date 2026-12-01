@@ -63,7 +63,9 @@ graph TB
 - **Fixed Persistent Header**: Styled with neo-brutalist borders (`border-b-2 border-black`) and modern glassmorphism (`bg-white/95 backdrop-blur-md`). Fixed at `z-50` with page padding offset (`pt-16 sm:pt-20`) to eliminate scroll jump.
 - **Micro-Animations**: Uses `framer-motion` for fluid tab transitions, modal overlays, and staggered table row appearances.
 
-### Calculation Engine (`src/lib/utils.ts`)
+### Calculation Engine (`src/lib/utils.ts`, `src/lib/gpa.ts`)
+- `utils.ts` holds the grade scale and the course catalogs (`DB_COURSES`, `VALID_DB_SUBJECTS`).
+- `gpa.ts` holds pure functions for SGPA, CGPA, trend, category strength, partial-semester projection, and target requirements. Profile, transcript and tests all use it.
 - Strict implementation of the official University of Karachi DCS 4.0 grading scale.
 - Honors credit hours (3.0 vs 2.0 vs 1.0) with quality point sums:
   $$\text{SGPA} = \frac{\sum (\text{GradePoint} \times \text{CreditHours})}{\sum \text{CreditHours}}$$
