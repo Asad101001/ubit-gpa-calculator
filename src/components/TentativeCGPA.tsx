@@ -3,7 +3,7 @@ interface TentativeCGPAProps {
   missingCount?: number;
   size?: 'sm' | 'md' | 'lg';
   showBadge?: boolean;
-  isPartialSem3?: boolean;
+  partialSem?: number | null;
 }
 
 export const TentativeCGPA = ({ 
@@ -11,7 +11,7 @@ export const TentativeCGPA = ({
   missingCount = 0, 
   size = 'md', 
   showBadge = true,
-  isPartialSem3 = false 
+  partialSem = null 
 }: TentativeCGPAProps) => {
   const sizeMap = {
     sm: { num: 'text-xl sm:text-2xl', label: 'text-[9px]', badge: 'text-[8px]', gap: 'gap-0.5' },
@@ -40,8 +40,8 @@ export const TentativeCGPA = ({
       {/* Subtle In-Progress / Pending Note */}
       {showBadge && (
         <span className={`${s.badge} text-gray-500 font-bold tracking-tight text-center mt-0.5 leading-tight`}>
-          {isPartialSem3 
-            ? '*Includes partial Sem 3' 
+          {partialSem 
+            ? `*Includes partial Sem ${partialSem}` 
             : missingCount > 0 
             ? `*${missingCount} subject${missingCount !== 1 ? 's' : ''} pending` 
             : '*In-progress'}

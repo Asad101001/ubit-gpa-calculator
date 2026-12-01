@@ -110,3 +110,11 @@ ALTER TABLE student_results
   ADD COLUMN IF NOT EXISTS cs459 TEXT DEFAULT 'Results Unannounced',
   ADD COLUMN IF NOT EXISTS cs461 TEXT DEFAULT 'Results Unannounced';
 
+-- 8. Add Semester 4 columns to student_results table with default 'Results Unannounced'
+ALTER TABLE student_results
+  ADD COLUMN IF NOT EXISTS cs452 TEXT DEFAULT 'Results Unannounced',
+  ADD COLUMN IF NOT EXISTS cs454 TEXT DEFAULT 'Results Unannounced',
+  ADD COLUMN IF NOT EXISTS cs456 TEXT DEFAULT 'Results Unannounced',
+  ADD COLUMN IF NOT EXISTS cs458 TEXT DEFAULT 'Results Unannounced',
+  ADD COLUMN IF NOT EXISTS cs460 TEXT DEFAULT 'Results Unannounced',
+  ADD COLUMN IF NOT EXISTS cs462 TEXT DEFAULT 'Results Unannounced';

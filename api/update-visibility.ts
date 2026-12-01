@@ -12,7 +12,6 @@ export default async function handler(req: Request) {
   // Service key required to update student_results under strict RLS
   // (anon/user JWT cannot freely update other users' rows)
   const serviceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY
-    ?? (globalThis as any).process?.env?.VITE_SUPABASE_SERVICE_ROLE_KEY
     ?? '';
 
   try {

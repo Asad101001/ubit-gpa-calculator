@@ -8,7 +8,7 @@ import { shareNative, shareWhatsApp, copyToClipboard, buildCGPAShareText } from 
 
 import { getGradePoint, getLetterGrade as getLetterGradeUtil, getMarkColor } from '../lib/utils';
 import { generateTranscriptPDF } from '../lib/transcriptGenerator';
-import { SEM1_COURSES, SEM2_COURSES, SEM3_COURSES } from '../lib/utils';
+import { SEM1_COURSES, SEM2_COURSES, SEM3_COURSES, SEM4_COURSES, VALID_DB_SUBJECTS } from '../lib/utils';
 import { TentativeCGPA } from './TentativeCGPA';
 import { triggerConfetti } from '../lib/confetti';
 import { useAuthStore } from '../store/useAuthStore';
@@ -20,13 +20,7 @@ const SUBJECTS_META = [
   ...SEM2_COURSES.map(c => ({ ...c, sem: 2 })),
 ];
 const SEM3_META = SEM3_COURSES.map(c => ({ ...c, sem: 3 }));
-
-// Valid database column subjects (Semesters 1, 2, and 3 - 18 courses)
-const VALID_DB_SUBJECTS = new Set([
-  'cs351', 'cs353', 'cs355', 'cs357', 'cs359', 'cs361',
-  'cs352', 'cs354', 'cs356', 'cs358', 'cs360', 'cs362',
-  'cs451', 'cs453', 'cs455', 'cs457', 'cs459', 'cs461',
-]);
+const SEM4_META = SEM4_COURSES.map(c => ({ ...c, sem: 4 }));
 
 // Use canonical grade helper
 const getLetterGrade = getLetterGradeUtil;
@@ -34,7 +28,7 @@ export { getMarkColor };
 
 interface Props {
   student: Record<string, any>;
-  onPrefill?: (s1: Record<string, number | ''>, s2: Record<string, number | ''>, s3?: Record<string, number | ''>) => void;
+  onPrefill?: (s1: Record<string, number | ''>, s2: Record<string, number | ''>, s3?: Record<string, number | ''>, s4?: Record<string, number | ''>) => void;
   autoOpenReport?: boolean;
   initialIsEditing?: boolean;
   onMarksUpdated?: (seatNo: string, updatedMarks: Record<string, any>) => void;
@@ -74,11 +68,12 @@ export const StudentResultCard = ({
   const sem1Subs = SUBJECTS_META.filter(s => s.sem === 1);
   const sem2Subs = SUBJECTS_META.filter(s => s.sem === 2);
   const sem3Subs = SEM3_META;
+  const sem4Subs = SEM4_META;
 
   useEffect(() => {
     if (initialIsEditing && canEdit) {
       const initial: Record<string, number | ''> = {};
-      [...SUBJECTS_META, ...SEM3_META].forEach(s => {
+      [...SUBJECTS_META, ...SEM3_META, ...SEM4_META].forEach(s => {
         const val = student[s.id];
         initial[s.id] = (val !== undefined && val !== null && val !== '' && !isNaN(Number(val))) ? Number(val) : '';
       });
@@ -99,7 +94,7 @@ export const StudentResultCard = ({
     }
 
     const initial: Record<string, number | ''> = {};
-    [...SUBJECTS_META, ...SEM3_META].forEach(s => {
+    [...SUBJECTS_META, ...SEM3_META, ...SEM4_META].forEach(s => {
       const val = student[s.id];
       initial[s.id] = (val !== undefined && val !== null && val !== '' && !isNaN(Number(val))) ? Number(val) : '';
     });
@@ -240,27 +235,31 @@ export const StudentResultCard = ({
   const s1Count = countValidMarks(sem1Subs);
   const s2Count = countValidMarks(sem2Subs);
   const s3Count = countValidMarks(sem3Subs);
+  const s4Count = countValidMarks(sem4Subs);
 
   const s1Stats = calcSemStats(sem1Subs);
   const s2Stats = calcSemStats(sem2Subs);
   const s3Stats = calcSemStats(sem3Subs);
+  const s4Stats = calcSemStats(sem4Subs);
 
   // Total credits and QP across all entered courses (Sem 1, Sem 2, Sem 3)
-  const totalEnteredQP = s1Stats.qp + s2Stats.qp + s3Stats.qp;
-  const totalEnteredCr = s1Stats.cr + s2Stats.cr + s3Stats.cr;
+  const totalEnteredQP = s1Stats.qp + s2Stats.qp + s3Stats.qp + s4Stats.qp;
+  const totalEnteredCr = s1Stats.cr + s2Stats.cr + s3Stats.cr + s4Stats.cr;
   const currentCalculatedCgpa = totalEnteredCr > 0 ? (totalEnteredQP / totalEnteredCr).toFixed(3) : '—';
 
   // Concrete CGPA condition:
   // Uses actual course list lengths instead of hardcoded 6, so adding/removing courses never breaks this.
-  const sem1Total = sem1Subs.length;  // currently 6
-  const sem2Total = sem2Subs.length;  // currently 6
-  const sem3Total = sem3Subs.length;  // currently 6
-
-  const isConcrete = (s1Count === sem1Total && s2Count === sem2Total && s3Count === 0)
-    || (s1Count === sem1Total && s2Count === sem2Total && s3Count === sem3Total);
-  const isPartialSem3 = s1Count === sem1Total && s2Count === sem2Total && s3Count > 0 && s3Count < sem3Total;
-  const missingCount = (s1Count < sem1Total ? sem1Total - s1Count : 0)
-    + (s2Count < sem2Total ? sem2Total - s2Count : 0);
+  const semCounts = [s1Count, s2Count, s3Count, s4Count];
+  const semTotals = [sem1Subs.length, sem2Subs.length, sem3Subs.length, sem4Subs.length];
+  const latestStartedSem = semCounts.reduce((acc, c, i) => (c > 0 ? i + 1 : acc), 0);
+  const isConcrete = latestStartedSem > 0
+    && semCounts.slice(0, latestStartedSem).every((c, i) => c === semTotals[i]);
+  const partialSem = latestStartedSem > 0 && semCounts[latestStartedSem - 1] < semTotals[latestStartedSem - 1]
+    ? latestStartedSem
+    : null;
+  const missingCount = semCounts
+    .slice(0, latestStartedSem)
+    .reduce((acc, c, i) => (i + 1 === partialSem ? acc : acc + (semTotals[i] - c)), 0);
 
 
   const handlePrefill = () => {
@@ -268,6 +267,7 @@ export const StudentResultCard = ({
     const s1: Record<string, number | ''> = SEM1_COURSES.reduce((a, c) => ({ ...a, [c.code]: '' }), {});
     const s2: Record<string, number | ''> = SEM2_COURSES.reduce((a, c) => ({ ...a, [c.code]: '' }), {});
     const s3: Record<string, number | ''> = SEM3_COURSES.reduce((a, c) => ({ ...a, [c.code]: '' }), {});
+    const s4: Record<string, number | ''> = SEM4_COURSES.reduce((a, c) => ({ ...a, [c.code]: '' }), {});
     sem1Subs.forEach((sub, i) => {
       const raw = student[sub.id];
       const m = raw !== undefined && !isNaN(Number(raw)) ? Number(raw) : null;
@@ -283,7 +283,12 @@ export const StudentResultCard = ({
       const m = raw !== undefined && !isNaN(Number(raw)) ? Number(raw) : null;
       if (m !== null) s3[SEM3_COURSES[i]?.code] = m;
     });
-    onPrefill(s1, s2, s3);
+    sem4Subs.forEach((sub, i) => {
+      const raw = student[sub.id];
+      const m = raw !== undefined && !isNaN(Number(raw)) ? Number(raw) : null;
+      if (m !== null) s4[SEM4_COURSES[i]?.code] = m;
+    });
+    onPrefill(s1, s2, s3, s4);
   };
 
   const SubjectRow = ({ sub, delay }: { sub: typeof SUBJECTS_META[0], delay: number }) => {
@@ -399,7 +404,7 @@ export const StudentResultCard = ({
                 <TentativeCGPA 
                   cgpa={currentCalculatedCgpa} 
                   missingCount={missingCount} 
-                  isPartialSem3={isPartialSem3}
+                  partialSem={partialSem}
                   size="lg" 
                 />
               </div>
@@ -604,13 +609,13 @@ export const StudentResultCard = ({
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.35 }}
-        className="glass rounded-xl border-border overflow-hidden opacity-80"
+        className={`glass rounded-xl border-border overflow-hidden ${s3Stats.missing ? 'opacity-80' : ''}`}
       >
         <div className="flex items-center justify-between px-5 py-3 bg-amber-50 border-b-2 border-amber-300">
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-sm bg-amber-500" />
             <span className="text-sm font-black text-amber-900 uppercase tracking-wider">Semester 3</span>
-            <span className="ml-2 px-2 py-0.5 text-[9px] font-bold bg-amber-200 text-amber-800 border border-amber-400 rounded uppercase tracking-wider">In Progress</span>
+            {s3Stats.missing && <span className="ml-2 px-2 py-0.5 text-[9px] font-bold bg-amber-200 text-amber-800 border border-amber-400 rounded uppercase tracking-wider">In Progress</span>}
           </div>
           <div className="flex items-center gap-3">
             <span className="text-xs text-amber-700">
@@ -686,10 +691,107 @@ export const StudentResultCard = ({
           })}
         </div>
 
+        {s3Stats.missing && (
         <div className="px-5 py-3 bg-amber-50/30 border-t border-amber-100 flex items-center gap-2">
           <AlertTriangle size={13} className="text-amber-500" />
           <span className="text-xs text-amber-700 italic">Results not yet finalized — marks shown are tentative</span>
         </div>
+        )}
+      </motion.div>
+
+      {/* Semester 4 */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.45 }}
+        className={`glass rounded-xl border-border overflow-hidden ${s4Stats.missing ? 'opacity-80' : ''}`}
+      >
+        <div className="flex items-center justify-between px-5 py-3 bg-amber-50 border-b-2 border-amber-300">
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-sm bg-amber-500" />
+            <span className="text-sm font-black text-amber-900 uppercase tracking-wider">Semester 4</span>
+            {s4Stats.missing && <span className="ml-2 px-2 py-0.5 text-[9px] font-bold bg-amber-200 text-amber-800 border border-amber-400 rounded uppercase tracking-wider">In Progress</span>}
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-amber-700">
+              {!canViewMarks ? `— / ${sem4Subs.reduce((a, s) => a + s.credits, 0)} Credit Hours` : `${s4Stats.cr} / ${sem4Subs.reduce((a, s) => a + s.credits, 0)} Credit Hours`}
+            </span>
+            <span className="text-sm font-black px-3 py-1 rounded-lg border-2 text-amber-700 bg-amber-50 border-amber-300">
+              {!canViewMarks ? (
+                <span className="flex items-center gap-1"><Lock size={12} /> GPA Hidden</span>
+              ) : s4Stats.gpa === '—' || s4Stats.missing ? (
+                'Tentative'
+              ) : (
+                `GPA ${s4Stats.gpa}`
+              )}
+            </span>
+          </div>
+        </div>
+        <div className="hidden sm:flex items-center gap-3 px-5 py-2 bg-amber-50/50 border-b border-amber-200/50">
+          <span className="text-[9px] font-bold text-amber-700/60 uppercase w-14 shrink-0">Code</span>
+          <span className="flex-1 text-[9px] font-bold text-amber-700/60 uppercase">Course</span>
+          <span className="text-[9px] font-bold text-amber-700/60 uppercase w-24 text-center shrink-0">Credit Hours</span>
+          <span className="text-[9px] font-bold text-amber-700/60 uppercase w-32 text-right shrink-0">Marks / Grade / GP</span>
+        </div>
+        <div className="px-5">
+          {sem4Subs.map((sub) => {
+            const raw = isEditing ? editedMarks[sub.id] : student[sub.id];
+            const marks = raw !== undefined && raw !== null && raw !== '' && !isNaN(Number(raw)) ? Number(raw) : null;
+            const gp = marks !== null ? getGradePoint(marks) : null;
+            return (
+              <div key={sub.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 py-3 border-b border-amber-100/70 last:border-0">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 flex-1">
+                  <span className="text-[10px] font-black text-amber-600/60 w-14 shrink-0 font-mono hidden sm:block">{sub.code}</span>
+                  <div className="flex flex-col">
+                    <span className="text-xs sm:text-sm text-textMain font-medium leading-tight">{sub.name} <span className="sm:hidden text-[10px] text-amber-600/60 font-mono ml-1">({sub.code})</span></span>
+                    <span className="sm:hidden text-[10px] text-textMuted mt-0.5">{sub.credits} Credit Hours</span>
+                  </div>
+                </div>
+                <span className="hidden sm:block text-[10px] text-textMuted shrink-0 w-24 text-center">{sub.credits} Credit Hours</span>
+                {isEditing ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      value={editedMarks[sub.id] ?? ''}
+                      onChange={(e) => {
+                        const val = e.target.value === '' ? '' : Math.min(100, Math.max(0, Number(e.target.value)));
+                        setEditedMarks(prev => ({ ...prev, [sub.id]: val }));
+                      }}
+                      placeholder="0-100"
+                      className="w-20 px-2 py-1 bg-white border-2 border-black rounded font-mono font-bold text-sm text-black focus:outline-none focus:ring-2 focus:ring-[#801618] shadow-[1.5px_1.5px_0px_0px_#000]"
+                    />
+                    <span className="text-xs font-bold text-amber-700 w-10 text-right">
+                      {marks !== null ? `${getLetterGrade(marks)} (${gp})` : '—'}
+                    </span>
+                  </div>
+                ) : !canViewMarks ? (
+                  <span className="shrink-0 flex items-center gap-1 text-xs font-bold text-amber-800/60 font-mono bg-amber-100/60 px-2.5 py-1 rounded-lg border border-amber-200">
+                    <Lock size={11} className="opacity-70" /> Hidden by Student
+                  </span>
+                ) : marks === null ? (
+                  <span className="shrink-0 sm:w-32 text-left sm:text-right text-[10px] text-amber-500/70 italic pr-2">
+                    ⏳ Pending
+                  </span>
+                ) : (
+                  <div className="shrink-0 flex items-center justify-end gap-1.5 w-32">
+                    <span className={`text-sm ${getMarkColor(marks)} w-6 text-center`}>{marks}</span>
+                    <span className="text-[10px] bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded font-bold text-amber-700 w-6 text-center">{getLetterGrade(marks)}</span>
+                    <span className="text-xs font-bold text-amber-800 w-8 text-right">{gp?.toFixed(1)}</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {s4Stats.missing && (
+        <div className="px-5 py-3 bg-amber-50/30 border-t border-amber-100 flex items-center gap-2">
+          <AlertTriangle size={13} className="text-amber-500" />
+          <span className="text-xs text-amber-700 italic">Results not yet finalized — marks shown are tentative</span>
+        </div>
+        )}
       </motion.div>
 
       {/* Report Issue Modal */}

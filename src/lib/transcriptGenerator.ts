@@ -1,6 +1,7 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { getGradePoint, getLetterGrade, getMarkPdfColor, SEM1_COURSES, SEM2_COURSES, SEM3_COURSES } from './utils';
+import { getGradePoint, getLetterGrade, getMarkPdfColor, SEM1_COURSES, SEM2_COURSES, SEM3_COURSES, SEM4_COURSES, DB_COURSES } from './utils';
+import { cumulativeStats } from './gpa';
 
 const SITE_URL = 'ubit-results-28.vercel.app';
 
@@ -210,13 +211,16 @@ export function generateTranscriptPDF(student: Record<string, any>): void {
     y = (doc as any).lastAutoTable.finalY + 3;
   };
 
-  // Draw 3 semesters
-  drawSemester('SEMESTER 1', SEM1_COURSES, [2, 132, 199], false); // Blue
-  drawSemester('SEMESTER 2', SEM2_COURSES, [22, 163, 74], false);  // Green
-  drawSemester('SEMESTER 3', SEM3_COURSES, [217, 119, 6], true);   // Amber
+  const cum = cumulativeStats(student);
+  const tentative = (sem: number) => cum.partialSem === sem;
+
+  drawSemester('SEMESTER 1', SEM1_COURSES, [2, 132, 199], tentative(1));
+  drawSemester('SEMESTER 2', SEM2_COURSES, [22, 163, 74], tentative(2));
+  drawSemester('SEMESTER 3', SEM3_COURSES, [124, 58, 237], tentative(3));
+  drawSemester('SEMESTER 4', SEM4_COURSES, [217, 119, 6], tentative(4));
 
   // ── 4. CUMULATIVE CGPA BANNER (Primary Summary) ───────────────────────
-  const allCourses = [...SEM1_COURSES, ...SEM2_COURSES, ...SEM3_COURSES];
+  const allCourses = DB_COURSES;
   let allQP = 0, allCr = 0;
   allCourses.forEach(sub => {
     const raw = student[sub.id];
@@ -227,6 +231,11 @@ export function generateTranscriptPDF(student: Record<string, any>): void {
     }
   });
   const cgpa = allCr > 0 ? (allQP / allCr).toFixed(3) : '—';
+  const officialUpTo = cum.partialSem === null ? cum.latestStartedSem : cum.partialSem - 1;
+  const statusLine = [
+    officialUpTo > 0 ? (officialUpTo === 1 ? 'Semester 1 Official' : `Semesters 1-${officialUpTo} Official`) : null,
+    cum.partialSem !== null ? `Semester ${cum.partialSem} In-Progress` : null,
+  ].filter(Boolean).join('  •  ');
 
   doc.setFillColor(230, 180, 0); // Bold UBIT Gold
   doc.rect(margin, y, contentW, 8.5, 'F');
@@ -241,7 +250,7 @@ export function generateTranscriptPDF(student: Record<string, any>): void {
 
   doc.setFontSize(7.5);
   doc.setFont('helvetica', 'normal');
-  doc.text(`Credits Completed: ${allCr} Cr  •  Semester 1 & 2 Official  •  Semester 3 In-Progress`, pageW - margin - 88, y + 5.5);
+  doc.text(`Credits Completed: ${allCr} Cr  •  ${statusLine}`, pageW - margin - 88, y + 5.5);
 
   // ── 5. SINGLE-PAGE FOOTER (Positioned firmly at bottom y=283) ─────────
   const footerY = 283;

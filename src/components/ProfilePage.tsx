@@ -5,22 +5,12 @@ import { Shield, ShieldCheck, LogOut, Edit3, Check, X, Loader2, Users, ChevronDo
 import { toast } from 'react-hot-toast';
 import { useAuthStore, type Profile } from '../store/useAuthStore';
 import { supabase } from '../lib/supabase';
-import { getGradePoint, getLetterGrade, getMarkColor, SEM1_COURSES, SEM2_COURSES, SEM3_COURSES } from '../lib/utils';
+import { getGradePoint, getLetterGrade, getMarkColor, DB_COURSES, DB_SEMESTERS, VALID_DB_SUBJECTS, LATEST_EDITABLE_SEM } from '../lib/utils';
+import { cumulativeStats, formatGpa } from '../lib/gpa';
 import { TentativeCGPA } from './TentativeCGPA';
+import { ProfileInsights } from './ProfileInsights';
 
-const VALID_DB_SUBJECTS = new Set([
-  'cs351', 'cs353', 'cs355', 'cs357', 'cs359', 'cs361',
-  'cs352', 'cs354', 'cs356', 'cs358', 'cs360', 'cs362',
-  'cs451', 'cs453', 'cs455', 'cs457', 'cs459', 'cs461',
-]);
-
-const SUBJECTS_META = [
-  ...SEM1_COURSES.map(c => ({ id: c.code.toLowerCase().replace('-', ''), code: c.code, name: c.name, credits: c.credits, sem: 1 })),
-  ...SEM2_COURSES.map(c => ({ id: c.code.toLowerCase().replace('-', ''), code: c.code, name: c.name, credits: c.credits, sem: 2 })),
-  ...SEM3_COURSES.map(c => ({ id: c.code.toLowerCase().replace('-', ''), code: c.code, name: c.name, credits: c.credits, sem: 3 })),
-];
-
-
+const SUBJECTS_META = DB_COURSES;
 
 export const ProfilePage = () => {
   const { profile, user, signOut, updateProfile } = useAuthStore();
@@ -113,46 +103,19 @@ export const ProfilePage = () => {
 
   const stats = useMemo(() => {
     if (!studentData) return null;
-    let totalQP = 0, totalCR = 0;
-    const semS: Record<number, { qp: number; cr: number; count: number; total: number }> = {
-      1: { qp: 0, cr: 0, count: 0, total: 6 },
-      2: { qp: 0, cr: 0, count: 0, total: 6 },
-      3: { qp: 0, cr: 0, count: 0, total: 6 },
-    };
-
-    SUBJECTS_META.forEach(sub => {
-      const raw = studentData[sub.id];
-      const m = raw !== undefined && raw !== null && raw !== '' && !isNaN(Number(raw)) ? Number(raw) : null;
-      if (m !== null) {
-        const gp = getGradePoint(m);
-        totalQP += gp * sub.credits;
-        totalCR += sub.credits;
-        if (semS[sub.sem]) {
-          semS[sub.sem].qp += gp * sub.credits;
-          semS[sub.sem].cr += sub.credits;
-          semS[sub.sem].count += 1;
-        }
-      }
-    });
-
-    const s1Count = semS[1].count;
-    const s2Count = semS[2].count;
-    const s3Count = semS[3].count;
-
-    const isConcrete = (s1Count === SEM1_COURSES.length && s2Count === SEM2_COURSES.length && s3Count === 0)
-      || (s1Count === SEM1_COURSES.length && s2Count === SEM2_COURSES.length && s3Count === SEM3_COURSES.length);
-    const isPartialSem3 = s1Count === SEM1_COURSES.length && s2Count === SEM2_COURSES.length && s3Count > 0 && s3Count < SEM3_COURSES.length;
-    const missingCount = (s1Count < SEM1_COURSES.length ? SEM1_COURSES.length - s1Count : 0)
-      + (s2Count < SEM2_COURSES.length ? SEM2_COURSES.length - s2Count : 0);
-
+    const cum = cumulativeStats(studentData);
     return {
-      cgpa: totalCR > 0 ? (totalQP / totalCR).toFixed(3) : '0.000',
-      isConcrete,
-      isPartialSem3,
-      missingCount,
-      gpa1: semS[1].cr > 0 && semS[1].count === 6 ? (semS[1].qp / semS[1].cr).toFixed(2) : semS[1].cr > 0 ? (semS[1].qp / semS[1].cr).toFixed(2) + '*' : '—',
-      gpa2: semS[2].cr > 0 && semS[2].count === 6 ? (semS[2].qp / semS[2].cr).toFixed(2) : semS[2].cr > 0 ? (semS[2].qp / semS[2].cr).toFixed(2) + '*' : '—',
-      gpa3: semS[3].cr > 0 && semS[3].count === 6 ? (semS[3].qp / semS[3].cr).toFixed(2) : semS[3].cr > 0 ? (semS[3].qp / semS[3].cr).toFixed(2) + '*' : '—',
+      cgpa: cum.cgpa === null ? '0.000' : cum.cgpa.toFixed(3),
+      isConcrete: cum.isFinal,
+      partialSem: cum.partialSem,
+      missingCount: cum.missingCount,
+      semGpa: Object.fromEntries(
+        cum.semesters.map(sem => [
+          sem.sem,
+          sem.sgpa === null ? '—' : `${formatGpa(sem.sgpa)}${sem.complete ? '' : '*'}`,
+        ])
+      ) as Record<number, string>,
+      latestStartedSem: cum.latestStartedSem,
     };
   }, [studentData]);
 
@@ -203,7 +166,7 @@ export const ProfilePage = () => {
     const cleanKey = subjectId.toLowerCase().replace(/-/g, '');
 
     if (!VALID_DB_SUBJECTS.has(cleanKey)) {
-      toast.error('Only Semesters 1, 2, and 3 marks can be edited.');
+      toast.error(`Only Semesters 1 to ${LATEST_EDITABLE_SEM} marks can be edited.`);
       setIsSavingMark(false);
       return;
     }
@@ -488,25 +451,29 @@ export const ProfilePage = () => {
                 <TentativeCGPA 
                   cgpa={stats.cgpa} 
                   missingCount={stats.missingCount} 
-                  isPartialSem3={stats.isPartialSem3} 
+                  partialSem={stats.partialSem} 
                   size="md" 
                 />
               </div>
             ))}
           </div>
 
-          {[1, 2, 3].map(sem => (
+          <div className="mb-8">
+            <ProfileInsights marks={studentData} />
+          </div>
+
+          {DB_SEMESTERS.map(({ sem }) => (
             <div key={sem} className="mb-6 last:mb-0">
               <div className="flex items-center justify-between mb-3 pb-2 border-b-2 border-black">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-black text-textMain uppercase tracking-wider">Semester {sem}</span>
-                  {sem === 3 && (
+                  {stats && sem === stats.latestStartedSem && stats.partialSem === sem && (
                     <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-100 text-[#801618] border border-rose-300">
-                      Ongoing
+                      Partial
                     </span>
                   )}
                 </div>
-                <span className="text-sm font-black text-textMain">GPA: {sem === 1 ? stats?.gpa1 : sem === 2 ? stats?.gpa2 : stats?.gpa3}</span>
+                <span className="text-sm font-black text-textMain">GPA: {stats?.semGpa[sem] ?? '—'}</span>
               </div>
               <div className="space-y-1">
 
@@ -541,7 +508,7 @@ export const ProfilePage = () => {
                                 <span className="text-[10px] font-mono text-textMuted w-7 text-right">{getGradePoint(marks).toFixed(1)}</span>
                               </div>
                             ) : <span className="text-xs text-textMuted/50 italic">— Missing</span>}
-                            {canEditMarks && sub.sem <= 3 && (
+                            {canEditMarks && sub.sem <= LATEST_EDITABLE_SEM && (
                               <button onClick={() => { setEditingMark(sub.id); setEditValue(marks !== null ? String(marks) : ''); }}
                                 className="p-1.5 text-textMuted/40 hover:text-brand-500 hover:bg-brand-500/10 rounded-sm transition-colors opacity-70 sm:opacity-0 sm:group-hover:opacity-100" title="Edit mark">
                                 <Edit3 size={12} />

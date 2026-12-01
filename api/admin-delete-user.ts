@@ -28,7 +28,6 @@ export default async function handler(req: Request) {
   const supabaseUrl = (globalThis as any).process?.env?.VITE_SUPABASE_URL ?? '';
   const supabaseKey = (globalThis as any).process?.env?.VITE_SUPABASE_ANON_KEY ?? '';
   const serviceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY
-    ?? (globalThis as any).process?.env?.VITE_SUPABASE_SERVICE_ROLE_KEY
     ?? '';
 
   if (!serviceKey) {

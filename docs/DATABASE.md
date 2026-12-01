@@ -39,12 +39,18 @@ erDiagram
         int cs358 "Discrete Mathematics"
         int cs360 "Communication Skills"
         int cs362 "Islamic Studies / Ethics"
-        int cs451 "Semester 3 Subject 1"
-        int cs453 "Semester 3 Subject 2"
-        int cs455 "Semester 3 Subject 3"
-        int cs457 "Semester 3 Subject 4"
-        int cs459 "Semester 3 Subject 5"
-        int cs461 "Semester 3 Subject 6"
+        text cs451 "Data Structures & Applications"
+        text cs453 "Software Engineering Fundamentals"
+        text cs455 "Computer Organization & Assembly"
+        text cs457 "Multivariable Calculus"
+        text cs459 "Probability & Statistics"
+        text cs461 "Urdu"
+        text cs452 "Database Management Systems"
+        text cs454 "Computer Architecture"
+        text cs456 "Theory of Automata"
+        text cs458 "Software Project Management"
+        text cs460 "Data Communication & Networking"
+        text cs462 "Introduction to Management"
         boolean is_hidden "Redaction flag"
         timestamp updated_at
     }
@@ -81,3 +87,6 @@ All executable migration scripts reside in [`supabase/`](file:///c:/Users/Asad/D
 1. **`supabase/schema.sql`**: Full baseline table schema, foreign keys, helper functions (`is_admin()`), and security policies.
 2. **`supabase/privacy-migration.sql`**: Ensures `is_hidden` column exists on `student_results`, applies the public visibility select policy on `profiles`, and syncs private accounts.
 3. **`supabase/migrate-sem3.sql`**: Adds columns `cs451` through `cs461` for Semester 3 courses.
+4. **`supabase/migrate-sem4.sql`**: Adds columns `cs452` through `cs462` for Semester 4 courses. Run this before saving any Semester 4 mark.
+
+Mark columns are `TEXT` with default `'Results Unannounced'`; the client parses them with `parseMark` in `src/lib/gpa.ts`.
