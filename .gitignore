@@ -33,3 +33,4 @@ students.txt
 marks_editor/
 supabase_setup.sql
 sync_to_supabase.js
+"$p" 
