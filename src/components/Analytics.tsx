@@ -3,6 +3,19 @@ import { ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, ReferenceLin
 import { TrendingUp, TrendingDown, BookOpen, Download } from 'lucide-react';
 import { generateTranscriptPDF } from '../lib/transcriptGenerator';
 import { AnimatedCounter } from './AnimatedCounter';
+import { SEM1_COURSES, SEM2_COURSES, SEM3_COURSES, SEM4_COURSES, SEM5_COURSES } from '../lib/utils';
+
+const CREDITS_BY_CODE: Record<string, number> = Object.fromEntries(
+  [...SEM1_COURSES, ...SEM2_COURSES, ...SEM3_COURSES, ...SEM4_COURSES, ...SEM5_COURSES].map(c => [c.code, c.credits])
+);
+
+const SEM_CHART_COLORS: Record<string, { fill: string; label: string }> = {
+  'Sem 1': { fill: '#801618', label: 'Semester 1' },
+  'Sem 2': { fill: '#d97706', label: 'Semester 2' },
+  'Sem 3': { fill: '#7c3aed', label: 'Semester 3' },
+  'Sem 4': { fill: '#10b981', label: 'Semester 4' },
+  'Sem 5': { fill: '#2563eb', label: 'Semester 5' },
+};
 
 export const MetricCard = ({ title, value, subtitle, icon: Icon, highlight = false }: any) => (
   <motion.div 
@@ -39,8 +52,12 @@ export const MetricCard = ({ title, value, subtitle, icon: Icon, highlight = fal
 
 export const Analytics = ({
   bestCourse, worstCourse, chartData,
-  sem1Grades, sem2Grades, sem3Grades,
+  sem1Grades, sem2Grades, sem3Grades, sem4Grades,
 }: any) => {
+
+  const filledEntries = (chartData || []).filter((d: any) => d.isFilled);
+  const totalCreditsTaken = filledEntries.reduce((a: number, d: any) => a + (CREDITS_BY_CODE[d.name] ?? 0), 0);
+  const semestersTouched = new Set(filledEntries.map((d: any) => d.semester)).size;
 
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
@@ -87,8 +104,10 @@ export const Analytics = ({
               Object.entries(sem2Grades).forEach(([code, mark]) => {
                 if (mark !== '') studentObj[mapCodeToId(code)] = mark;
               });
-              if (sem3Grades) Object.entries(sem3Grades).forEach(([code, mark]) => {
-                if (mark !== '') studentObj[mapCodeToId(code)] = mark;
+              [sem3Grades, sem4Grades].forEach(g => {
+                if (g) Object.entries(g).forEach(([code, mark]) => {
+                  if (mark !== '') studentObj[mapCodeToId(code)] = mark;
+                });
               });
               generateTranscriptPDF(studentObj);
             }}
@@ -107,7 +126,7 @@ export const Analytics = ({
 
           <MetricCard title="Best Performing Course" value={bestCourse.gp.toFixed(1)} subtitle={bestCourse.name} icon={TrendingUp} />
           <MetricCard title="Needs Improvement" value={worstCourse.gp.toFixed(1)} subtitle={worstCourse.name} icon={TrendingDown} />
-          <MetricCard title="Total Credits Taken" value="36" subtitle="Across 2 Semesters" icon={BookOpen} />
+          <MetricCard title="Total Credits Taken" value={String(totalCreditsTaken)} subtitle={`Across ${semestersTouched} Semester${semestersTouched === 1 ? '' : 's'}`} icon={BookOpen} />
         </div>
 
         {/* Full-width Course by Course Bar Chart */}
@@ -124,9 +143,11 @@ export const Analytics = ({
               <p className="text-xs text-textMuted font-bold mt-0.5">Visual representation of grade points earned per subject</p>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold">
-              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-[#801618] border border-black" /> Semester 1</span>
-              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-amber-600 border border-black" /> Semester 2</span>
-              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-emerald-500 border border-black" /> Semester 3</span>
+              {Object.entries(SEM_CHART_COLORS).map(([key, v]) => (
+                <span key={key} className="flex items-center gap-1.5">
+                  <span className="w-3 h-3 rounded-sm border border-black" style={{ backgroundColor: v.fill }} /> {v.label}
+                </span>
+              ))}
             </div>
           </div>
 
@@ -142,7 +163,7 @@ export const Analytics = ({
                     {chartData.map((entry: any, index: number) => (
                       <Cell 
                         key={`cell-${index}`} 
-                        fill={entry.semester === 'Sem 1' ? '#801618' : entry.semester === 'Sem 2' ? '#d97706' : '#10b981'} 
+                        fill={SEM_CHART_COLORS[entry.semester]?.fill ?? '#10b981'} 
                         stroke="#000000" 
                         strokeWidth={1.5} 
                       />

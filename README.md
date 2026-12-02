@@ -171,6 +171,7 @@ Execute the SQL files located in the `supabase/` directory in your Supabase SQL 
 1. `supabase/schema.sql`: Creates `profiles`, links to `student_results`, and sets up initial RLS policies.
 2. `supabase/privacy-migration.sql`: Applies the student privacy control columns and public visibility rules.
 3. `supabase/migrate-sem3.sql`: Adds columns for Semester 3 courses (`cs451` through `cs461`).
+4. `supabase/migrate-sem4.sql`: Adds columns for Semester 4 courses (`cs452` through `cs462`).
 
 ### 3. Build & Run Locally
 ```bash

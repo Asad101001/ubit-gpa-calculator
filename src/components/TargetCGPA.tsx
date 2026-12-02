@@ -171,7 +171,7 @@ export const TargetCGPA = ({ sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem
     }
 
     if (!bestChoices) {
-      // Fallback: Return top 3 highest ROI improvements in Sem 3
+      // Fallback: Return the highest ROI improvements across editable semesters
       const fallbackList: CourseSuggestion[] = [];
       courseOptions.forEach((opts: CourseSuggestion[]) => {
         if (opts.length > 0) {
@@ -253,21 +253,25 @@ export const TargetCGPA = ({ sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem
 
       {/* Header Toggle */}
       <div 
+        role="button"
+        tabIndex={0}
+        aria-expanded={isExpanded}
         onClick={() => setIsExpanded(!isExpanded)}
-        className="flex items-center justify-between cursor-pointer group select-none"
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setIsExpanded(!isExpanded); } }}
+        className="flex items-center justify-between gap-3 cursor-pointer group select-none"
       >
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
           <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#801618] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_0px_#000] shrink-0">
             <Target className="text-white w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-lg sm:text-2xl font-black text-black tracking-tight">Target CGPA Advisor</h3>
-              <span className="bg-black text-white text-[10px] font-black px-2 py-0.5 rounded border border-black uppercase tracking-wider">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h3 className="text-base sm:text-2xl font-black text-black tracking-tight">Target CGPA Advisor</h3>
+              <span className="bg-black text-white text-[10px] font-black px-2 py-0.5 rounded border border-black uppercase tracking-wider whitespace-nowrap">
                 Smart Engine
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-gray-600 font-medium">
+            <p className="text-xs sm:text-sm text-gray-600 font-medium mt-0.5 leading-snug">
               {currentVal > 0 
                 ? `Current: ${currentCgpa} CGPA (${completedCredits} Credits Completed)` 
                 : 'Enter course marks above to simulate targets and grade roadmaps'}
@@ -275,7 +279,7 @@ export const TargetCGPA = ({ sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="w-8 h-8 rounded-lg bg-gray-100 border-2 border-black flex items-center justify-center text-black group-hover:bg-[#801618] group-hover:text-white transition-colors">
             {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </div>
@@ -437,7 +441,7 @@ export const TargetCGPA = ({ sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem
                 </div>
 
                 <div className="text-[11px] text-gray-600 font-bold bg-rose-50 border border-rose-200 rounded-lg p-2.5 flex items-center justify-between gap-2">
-                  <span>ℹ️ Semesters 1 & 2 are finalized records. Recommendations target ongoing Semester 3.</span>
+                  <span>ℹ️ Semesters 1 & 2 are closed. Suggestions improve the Semester 3–5 marks you have entered.</span>
                   <button 
                     onClick={() => setMode('future')} 
                     className="underline text-black font-black shrink-0 hover:text-[#801618]"
@@ -449,9 +453,9 @@ export const TargetCGPA = ({ sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem
                 {suggestions.length === 0 ? (
                   <div className="p-4 bg-red-50 border-2 border-red-400 rounded-xl text-xs sm:text-sm text-red-800 space-y-2">
                     <p className="font-bold flex items-center gap-1.5">
-                      <AlertCircle size={15} /> Target cannot be met with Semester 3 alone.
+                      <AlertCircle size={15} /> Target cannot be met by improving Semester 3–5 marks alone.
                     </p>
-                    <p>Since Sem 1 & 2 are closed, switch to <strong>Future Semesters (Sem 4–8)</strong> to see the required semester GPA targets.</p>
+                    <p>Since Sem 1 & 2 are closed, switch to <strong>Future Semesters</strong> to see the required semester GPA targets.</p>
                     <button
                       onClick={() => setMode('future')}
                       className="px-3 py-1.5 bg-[#801618] hover:bg-[#9b1b1e] text-white rounded-lg font-black text-xs border border-black shadow-[2px_2px_0px_0px_#000] active:scale-95"

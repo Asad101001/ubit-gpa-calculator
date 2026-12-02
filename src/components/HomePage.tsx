@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { OFFICIAL_MARKSHEETS } from '../lib/resultsArchive';
 import { motion } from 'framer-motion';
 import { 
   Calculator, Table, User, Target, 
@@ -57,11 +58,11 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
               height="320"
               fetchPriority="high"
               decoding="async"
-              className="w-full h-56 sm:h-72 md:h-80 object-cover group-hover:scale-105 transition-transform duration-700"
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               loading="eager"
             />
 
-            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-transparent flex items-end p-4 sm:p-8">
+            <div className="relative bg-gradient-to-t from-black/95 via-black/60 to-black/10 flex items-end p-4 pt-32 sm:p-8 sm:pt-32 min-h-[18rem] sm:min-h-[20rem] md:min-h-[22rem]">
               <div className="text-left max-w-3xl w-full">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#801618] text-white border-2 border-black font-black text-[10px] sm:text-xs tracking-wider uppercase mb-2 shadow-[1.5px_1.5px_0px_0px_#000]">
                   <BookOpen size={11} strokeWidth={2.5} />
@@ -70,7 +71,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                 <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-none mb-2">
                   UBIT Academic Portal
                 </h1>
-                <p className="text-gray-300 text-xs sm:text-sm font-medium max-w-2xl mb-4 leading-relaxed line-clamp-2 sm:line-clamp-none">
+                <p className="text-gray-300 text-xs sm:text-sm font-medium max-w-2xl mb-4 leading-relaxed">
                   The centralized academic result platform and GPA calculator for BSCS Batch 2024–28. Instant GPA calculations, official single-page transcripts, target simulators, and batch ranking.
                 </p>
 
@@ -217,7 +218,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                     Physical University Marksheets (PDF Archive)
                   </h4>
                   <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#801618] text-white border border-black uppercase">
-                    Sem 1 – 3 Scans
+                    Sem 1 – {Math.max(...OFFICIAL_MARKSHEETS.map(m => m.semester))} Scans
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-gray-600 font-medium mt-1 max-w-2xl leading-relaxed">

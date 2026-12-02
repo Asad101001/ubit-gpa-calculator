@@ -1,86 +1,126 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download, Calculator, AlertTriangle, Send, Loader2, Edit3, Save, X, CheckCircle, XCircle, Lock, Share2 } from 'lucide-react';
-
 import { toast } from 'react-hot-toast';
-import { shareNative, shareWhatsApp, copyToClipboard, buildCGPAShareText } from '../lib/shareUtils';
 
-
-import { getGradePoint, getLetterGrade as getLetterGradeUtil, getMarkColor } from '../lib/utils';
+import { shareNative, shareWhatsApp, copyToClipboard } from '../lib/shareUtils';
+import { getLetterGrade, getMarkColor, DB_SEMESTERS, DB_COURSES, VALID_DB_SUBJECTS, type CatalogCourse } from '../lib/utils';
+import { parseMark } from '../lib/gpa';
+import { semProgress, normalizeSeat, type StudentRow } from '../lib/resultsHelpers';
+import { semTheme } from '../lib/semTheme';
 import { generateTranscriptPDF } from '../lib/transcriptGenerator';
-import { SEM1_COURSES, SEM2_COURSES, SEM3_COURSES, SEM4_COURSES, VALID_DB_SUBJECTS } from '../lib/utils';
-import { TentativeCGPA } from './TentativeCGPA';
 import { triggerConfetti } from '../lib/confetti';
 import { useAuthStore } from '../store/useAuthStore';
 import { supabase } from '../lib/supabase';
 
-// Build subjects meta from canonical course lists in utils.ts
-const SUBJECTS_META = [
-  ...SEM1_COURSES.map(c => ({ ...c, sem: 1 })),
-  ...SEM2_COURSES.map(c => ({ ...c, sem: 2 })),
-];
-const SEM3_META = SEM3_COURSES.map(c => ({ ...c, sem: 3 }));
-const SEM4_META = SEM4_COURSES.map(c => ({ ...c, sem: 4 }));
-
-// Use canonical grade helper
-const getLetterGrade = getLetterGradeUtil;
-export { getMarkColor };
+type Grades = Record<string, number | ''>;
 
 interface Props {
-  student: Record<string, any>;
-  onPrefill?: (s1: Record<string, number | ''>, s2: Record<string, number | ''>, s3?: Record<string, number | ''>, s4?: Record<string, number | ''>) => void;
+  student: StudentRow;
+  onPrefill?: (s1: Grades, s2: Grades, s3?: Grades, s4?: Grades) => void;
   autoOpenReport?: boolean;
   initialIsEditing?: boolean;
-  onMarksUpdated?: (seatNo: string, updatedMarks: Record<string, any>) => void;
+  onMarksUpdated?: (seatNo: string, updatedMarks: Record<string, unknown>) => void;
 }
 
-export const StudentResultCard = ({ 
-  student: initialStudent, 
-  onPrefill, 
+interface RowProps {
+  course: CatalogCourse;
+  raw: unknown;
+  isEditing: boolean;
+  canViewMarks: boolean;
+  onEdit: (id: string, value: number | '') => void;
+}
+
+const CourseRow = ({ course, raw, isEditing, canViewMarks, onEdit }: RowProps) => {
+  const marks = parseMark(raw);
+
+  let right: React.ReactNode;
+  if (isEditing) {
+    right = (
+      <div className="flex items-center gap-2">
+        <input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={100}
+          value={raw === '' || raw === null || raw === undefined || Number.isNaN(Number(raw)) ? '' : Number(raw)}
+          onChange={e => {
+            const v = e.target.value === '' ? '' : Math.min(100, Math.max(0, Number(e.target.value)));
+            onEdit(course.id, v);
+          }}
+          placeholder="0-100"
+          aria-label={`Marks for ${course.name}`}
+          className="w-20 px-2 py-1.5 bg-white border-2 border-black rounded font-mono font-bold text-sm text-black focus:outline-none focus:ring-2 focus:ring-[#801618]"
+        />
+        <span className="w-6 text-center text-xs font-black text-gray-600">{marks !== null ? getLetterGrade(marks) : '—'}</span>
+      </div>
+    );
+  } else if (!canViewMarks) {
+    right = (
+      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded-md border border-gray-200">
+        <Lock size={10} /> Hidden
+      </span>
+    );
+  } else if (marks === null) {
+    right = <span className="text-[11px] font-bold text-gray-400 italic">Pending</span>;
+  } else {
+    right = (
+      <div className="flex items-center gap-2">
+        <span className={`font-mono font-black text-base ${getMarkColor(marks)}`}>{marks}</span>
+        <span className="min-w-[2rem] text-center text-[11px] font-black bg-black text-white px-1.5 py-0.5 rounded">{getLetterGrade(marks)}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 py-3 border-b border-black/10 last:border-0">
+      <div className="min-w-0">
+        <p className="text-sm font-bold text-textMain leading-snug break-words">{course.name}</p>
+        <p className="text-[11px] text-textMuted font-mono mt-0.5">
+          {course.code} · {course.credits} Cr
+        </p>
+      </div>
+      <div className="justify-self-end">{right}</div>
+    </div>
+  );
+};
+
+export const StudentResultCard = ({
+  student: initialStudent,
+  onPrefill,
   autoOpenReport = false,
   initialIsEditing = false,
-  onMarksUpdated
+  onMarksUpdated,
 }: Props) => {
   const { user, profile, openAuthModal } = useAuthStore();
-  const [student, setStudent] = useState<Record<string, any>>(initialStudent);
+  const [overrides, setOverrides] = useState<Record<string, unknown>>({});
+  const student: StudentRow = { ...initialStudent, ...overrides };
 
-  useEffect(() => {
-    setStudent(initialStudent);
-  }, [initialStudent]);
-  
   const [isReportModalOpen, setIsReportModalOpen] = useState(autoOpenReport);
   const [reportMessage, setReportMessage] = useState('');
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
   const [reportSuccess, setReportSuccess] = useState(false);
 
-  // Inline editing states
-  const [isEditing, setIsEditing] = useState(false);
-  const [editedMarks, setEditedMarks] = useState<Record<string, number | ''>>({});
-  const [isSavingMarks, setIsSavingMarks] = useState(false);
-
-  const seatUpper = String(student['Seat No'] || student['seat_no'] || '').toUpperCase().trim();
-  const isOwner = !!profile?.seat_no && profile.seat_no.toUpperCase().trim() === seatUpper;
+  const seatUpper = normalizeSeat(student['Seat No']);
+  const isOwner = !!profile?.seat_no && normalizeSeat(profile.seat_no) === seatUpper;
   const isAdmin = profile?.is_admin ?? false;
   const isHidden = !!student.is_hidden || (isOwner && profile?.show_results_publicly === false);
   const canViewMarks = !isHidden || isOwner || isAdmin;
   const canEdit = isOwner || isAdmin;
 
-  const sem1Subs = SUBJECTS_META.filter(s => s.sem === 1);
-  const sem2Subs = SUBJECTS_META.filter(s => s.sem === 2);
-  const sem3Subs = SEM3_META;
-  const sem4Subs = SEM4_META;
+  const snapshotMarks = (): Grades => {
+    const initial: Grades = {};
+    DB_COURSES.forEach(c => {
+      const m = parseMark(student[c.id]);
+      initial[c.id] = m === null ? '' : m;
+    });
+    return initial;
+  };
 
-  useEffect(() => {
-    if (initialIsEditing && canEdit) {
-      const initial: Record<string, number | ''> = {};
-      [...SUBJECTS_META, ...SEM3_META, ...SEM4_META].forEach(s => {
-        const val = student[s.id];
-        initial[s.id] = (val !== undefined && val !== null && val !== '' && !isNaN(Number(val))) ? Number(val) : '';
-      });
-      setEditedMarks(initial);
-      setIsEditing(true);
-    }
-  }, [initialIsEditing, canEdit]);
+  const startsEditing = initialIsEditing && canEdit;
+  const [isEditing, setIsEditing] = useState(startsEditing);
+  const [editedMarks, setEditedMarks] = useState<Grades>(() => (startsEditing ? snapshotMarks() : {}));
+  const [isSavingMarks, setIsSavingMarks] = useState(false);
 
   const startEditing = () => {
     if (!user) {
@@ -92,13 +132,7 @@ export const StudentResultCard = ({
       toast.error(`You can only edit marks for your own seat number (${profile?.seat_no || 'Unassigned'}).`, { id: 'auth-err-edit' });
       return;
     }
-
-    const initial: Record<string, number | ''> = {};
-    [...SUBJECTS_META, ...SEM3_META, ...SEM4_META].forEach(s => {
-      const val = student[s.id];
-      initial[s.id] = (val !== undefined && val !== null && val !== '' && !isNaN(Number(val))) ? Number(val) : '';
-    });
-    setEditedMarks(initial);
+    setEditedMarks(snapshotMarks());
     setIsEditing(true);
   };
 
@@ -107,43 +141,32 @@ export const StudentResultCard = ({
     setIsSavingMarks(true);
 
     try {
-      const targetSeatNo = String(student['Seat No'] || student['seat_no'] || '').toUpperCase().trim();
+      const targetSeatNo = seatUpper;
       if (!targetSeatNo) {
         toast.error('Missing seat number.');
         return;
       }
 
-      const updates: Record<string, any> = {};
-      
+      const updates: Record<string, number | null> = {};
       Object.entries(editedMarks).forEach(([subId, markVal]) => {
         const cleanKey = subId.toLowerCase().replace(/-/g, '');
         if (VALID_DB_SUBJECTS.has(cleanKey)) {
-          if (markVal !== '' && markVal !== null && markVal !== undefined) {
-            updates[cleanKey] = Number(markVal);
-          } else {
-            updates[cleanKey] = null; // Explicitly allow empty/missing/unannounced marks
-          }
+          updates[cleanKey] = markVal !== '' && markVal !== null && markVal !== undefined ? Number(markVal) : null;
         }
       });
 
       if (Object.keys(updates).length === 0) {
         setIsEditing(false);
-        setIsSavingMarks(false);
         return;
       }
 
-      // 1. Try updating via Supabase directly
-      const { error: sbError } = await supabase
-        .from('student_results')
-        .update(updates)
-        .eq('seat_no', targetSeatNo);
+      const { error: sbError } = await supabase.from('student_results').update(updates).eq('seat_no', targetSeatNo);
 
       if (sbError) {
-        // 2. Fallback via /api/update-marks serverless endpoint
         const { data: { session } } = await supabase.auth.getSession();
         const res = await fetch('/api/update-marks', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session?.access_token}` },
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}` },
           body: JSON.stringify({ seat_no: targetSeatNo, marks_payload: updates }),
         });
         if (!res.ok) {
@@ -152,304 +175,139 @@ export const StudentResultCard = ({
         }
       }
 
-      setStudent(prev => ({ ...prev, ...updates }));
-      if (onMarksUpdated) {
-        onMarksUpdated(targetSeatNo, updates);
-      }
+      setOverrides(prev => ({ ...prev, ...updates }));
+      onMarksUpdated?.(targetSeatNo, updates);
       setIsEditing(false);
       triggerConfetti();
       toast.success('Marks updated successfully! 🎉');
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to update marks.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update marks.');
     } finally {
       setIsSavingMarks(false);
     }
   };
 
-
   const handleReportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reportMessage.trim()) return;
     setIsSubmittingReport(true);
-    
+
     try {
-      const response = await fetch("https://formsubmit.co/ajax/muhammadasadk42@gmail.com", {
-        method: "POST",
-        headers: { 
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
+      const response = await fetch('https://formsubmit.co/ajax/muhammadasadk42@gmail.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-            name: student['Name'],
-            seat_no: student['Seat No'],
-            message: reportMessage,
-            _subject: `Correction Request for Seat No: ${student['Seat No']}`,
-            _template: "table"
-        })
+          name: student['Name'],
+          seat_no: student['Seat No'],
+          message: reportMessage,
+          _subject: `Correction Request for Seat No: ${student['Seat No']}`,
+          _template: 'table',
+        }),
       });
 
       if (response.ok) {
         setReportSuccess(true);
-        toast.success("Report submitted successfully!");
+        toast.success('Report submitted successfully!');
         setTimeout(() => {
           setIsReportModalOpen(false);
           setReportSuccess(false);
           setReportMessage('');
         }, 2500);
       } else {
-        toast.error("Failed to submit report. Please try again.");
+        toast.error('Failed to submit report. Please try again.');
       }
-    } catch (error) {
-      toast.error("Network error. Please try again later.");
+    } catch {
+      toast.error('Network error. Please try again later.');
     } finally {
       setIsSubmittingReport(false);
     }
   };
 
-  const calcSemStats = (subs: typeof SUBJECTS_META) => {
-    let qp = 0, cr = 0;
-    let missingCount = 0;
-    subs.forEach(s => {
-      const raw = isEditing ? editedMarks[s.id] : student[s.id];
-      const m = raw !== undefined && raw !== '' && !isNaN(Number(raw)) ? Number(raw) : null;
-      if (m !== null) { qp += getGradePoint(m) * s.credits; cr += s.credits; }
-      else { missingCount++; }
-    });
-    // Show partial GPA with * when some marks are missing (better UX than blank '—')
-    const rawGpa = cr > 0 ? (qp / cr) : null;
-    const gpaStr = rawGpa === null
-      ? '—'
-      : missingCount > 0
-        ? rawGpa.toFixed(2) + '*'
-        : rawGpa.toFixed(2);
-    return { gpa: gpaStr, qp, cr, missing: missingCount > 0, rawGpa };
-  };
-
-  const countValidMarks = (subs: typeof SUBJECTS_META) => {
-    return subs.filter(s => {
-      const raw = isEditing ? editedMarks[s.id] : student[s.id];
-      return raw !== undefined && raw !== null && raw !== '' && !isNaN(Number(raw));
-    }).length;
-  };
-
-  const s1Count = countValidMarks(sem1Subs);
-  const s2Count = countValidMarks(sem2Subs);
-  const s3Count = countValidMarks(sem3Subs);
-  const s4Count = countValidMarks(sem4Subs);
-
-  const s1Stats = calcSemStats(sem1Subs);
-  const s2Stats = calcSemStats(sem2Subs);
-  const s3Stats = calcSemStats(sem3Subs);
-  const s4Stats = calcSemStats(sem4Subs);
-
-  // Total credits and QP across all entered courses (Sem 1, Sem 2, Sem 3)
-  const totalEnteredQP = s1Stats.qp + s2Stats.qp + s3Stats.qp + s4Stats.qp;
-  const totalEnteredCr = s1Stats.cr + s2Stats.cr + s3Stats.cr + s4Stats.cr;
-  const currentCalculatedCgpa = totalEnteredCr > 0 ? (totalEnteredQP / totalEnteredCr).toFixed(3) : '—';
-
-  // Concrete CGPA condition:
-  // Uses actual course list lengths instead of hardcoded 6, so adding/removing courses never breaks this.
-  const semCounts = [s1Count, s2Count, s3Count, s4Count];
-  const semTotals = [sem1Subs.length, sem2Subs.length, sem3Subs.length, sem4Subs.length];
-  const latestStartedSem = semCounts.reduce((acc, c, i) => (c > 0 ? i + 1 : acc), 0);
-  const isConcrete = latestStartedSem > 0
-    && semCounts.slice(0, latestStartedSem).every((c, i) => c === semTotals[i]);
-  const partialSem = latestStartedSem > 0 && semCounts[latestStartedSem - 1] < semTotals[latestStartedSem - 1]
-    ? latestStartedSem
-    : null;
-  const missingCount = semCounts
-    .slice(0, latestStartedSem)
-    .reduce((acc, c, i) => (i + 1 === partialSem ? acc : acc + (semTotals[i] - c)), 0);
-
-
   const handlePrefill = () => {
     if (!onPrefill || !canViewMarks) return;
-    const s1: Record<string, number | ''> = SEM1_COURSES.reduce((a, c) => ({ ...a, [c.code]: '' }), {});
-    const s2: Record<string, number | ''> = SEM2_COURSES.reduce((a, c) => ({ ...a, [c.code]: '' }), {});
-    const s3: Record<string, number | ''> = SEM3_COURSES.reduce((a, c) => ({ ...a, [c.code]: '' }), {});
-    const s4: Record<string, number | ''> = SEM4_COURSES.reduce((a, c) => ({ ...a, [c.code]: '' }), {});
-    sem1Subs.forEach((sub, i) => {
-      const raw = student[sub.id];
-      const m = raw !== undefined && !isNaN(Number(raw)) ? Number(raw) : null;
-      if (m !== null) s1[SEM1_COURSES[i]?.code] = m;
-    });
-    sem2Subs.forEach((sub, i) => {
-      const raw = student[sub.id];
-      const m = raw !== undefined && !isNaN(Number(raw)) ? Number(raw) : null;
-      if (m !== null) s2[SEM2_COURSES[i]?.code] = m;
-    });
-    sem3Subs.forEach((sub, i) => {
-      const raw = student[sub.id];
-      const m = raw !== undefined && !isNaN(Number(raw)) ? Number(raw) : null;
-      if (m !== null) s3[SEM3_COURSES[i]?.code] = m;
-    });
-    sem4Subs.forEach((sub, i) => {
-      const raw = student[sub.id];
-      const m = raw !== undefined && !isNaN(Number(raw)) ? Number(raw) : null;
-      if (m !== null) s4[SEM4_COURSES[i]?.code] = m;
-    });
-    onPrefill(s1, s2, s3, s4);
+    const toGrades = (sem: number): Grades => {
+      const out: Grades = {};
+      DB_SEMESTERS.find(s => s.sem === sem)?.courses.forEach(c => {
+        const m = parseMark(student[c.id]);
+        out[c.code] = m === null ? '' : m;
+      });
+      return out;
+    };
+    onPrefill(toGrades(1), toGrades(2), toGrades(3), toGrades(4));
   };
 
-  const SubjectRow = ({ sub, delay }: { sub: typeof SUBJECTS_META[0], delay: number }) => {
-    const raw = isEditing ? editedMarks[sub.id] : student[sub.id];
-    const marks = raw !== undefined && raw !== '' && raw !== null && !isNaN(Number(raw)) ? Number(raw) : null;
-    const isMissing = marks === null;
-    const gp = marks !== null ? getGradePoint(marks) : null;
-
-    return (
-      <motion.div
-        initial={{ opacity: 0, x: -16 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay, duration: 0.35 }}
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 py-3 sm:py-4 border-b border-border/40 last:border-0"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 flex-1">
-          <span className="text-[10px] font-black text-textMuted/60 w-14 shrink-0 font-mono hidden sm:block">{sub.code}</span>
-          <div className="flex flex-col">
-            <span className="text-xs sm:text-sm text-textMain font-medium leading-tight">{sub.name} <span className="sm:hidden text-[10px] text-textMuted/60 font-mono ml-1">({sub.code})</span></span>
-            <span className="sm:hidden text-[10px] text-textMuted mt-0.5">{sub.credits} Credit Hours</span>
-          </div>
-        </div>
-        
-        <span className="hidden sm:block text-[10px] text-textMuted shrink-0 w-24 text-center">{sub.credits} Credit Hours</span>
-        
-        {isEditing ? (
-          <div className="shrink-0 flex items-center gap-2">
-            <input
-              type="number"
-              min="0"
-              max="100"
-              value={editedMarks[sub.id] ?? ''}
-              onChange={(e) => {
-                const val = e.target.value === '' ? '' : Math.min(100, Math.max(0, Number(e.target.value)));
-                setEditedMarks(prev => ({ ...prev, [sub.id]: val }));
-              }}
-              placeholder="0-100"
-              className="w-20 px-2 py-1 bg-white border-2 border-black rounded font-mono font-bold text-sm text-black focus:outline-none focus:ring-2 focus:ring-[#801618] shadow-[1.5px_1.5px_0px_0px_#000]"
-            />
-            <span className="text-xs font-bold text-gray-500 w-10 text-right">
-              {marks !== null ? `${getLetterGrade(marks)} (${getGradePoint(marks)})` : '—'}
-            </span>
-          </div>
-        ) : !canViewMarks ? (
-          <span className="shrink-0 flex items-center gap-1 text-xs font-bold text-gray-500 font-mono bg-gray-100 px-2.5 py-1 rounded-lg border border-gray-200">
-            <Lock size={11} className="opacity-70" /> Hidden by Student
-          </span>
-        ) : isMissing ? (
-          <span className="shrink-0 sm:w-32 text-left sm:text-right text-[10px] text-textMuted/50 italic pr-2 mt-1 sm:mt-0">— Missing Marks</span>
-        ) : (
-          <div className="shrink-0 flex items-center justify-between sm:justify-end gap-3 sm:gap-1.5 w-full sm:w-32 mt-2 sm:mt-0 bg-surfaceHighlight/30 sm:bg-transparent p-2.5 sm:p-0 rounded-lg sm:rounded-none">
-            <div className="flex items-center gap-3 sm:gap-1.5">
-              <span className={`text-sm ${getMarkColor(marks!)} w-6 text-center sm:text-right font-bold`}>{marks}</span>
-              <span className="text-[10px] bg-surfaceHighlight border border-border px-1.5 py-0.5 rounded font-bold text-textMuted w-6 text-center">{getLetterGrade(marks!)}</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="sm:hidden text-[10px] font-bold text-textMuted uppercase tracking-wider">GPA:</span>
-              <span className="text-xs sm:text-[10px] font-bold sm:font-normal text-textMain sm:text-textMuted w-6 sm:w-8 text-right">{gp?.toFixed(1)}</span>
-            </div>
-          </div>
-        )}
-      </motion.div>
-    );
+  const handleShare = async () => {
+    const payload = {
+      title: 'UBIT Results Portal',
+      text: `${student['Name']} — UBIT BSCS 2024–28 results`,
+      url: window.location.href,
+    };
+    const shared = await shareNative(payload);
+    if (!shared) {
+      const ok = await copyToClipboard(window.location.href);
+      if (ok) toast.success('Result link copied to clipboard!');
+      else shareWhatsApp(payload);
+    }
   };
+
+  const btnBase = 'flex items-center justify-center gap-2 px-3 py-3 border-2 border-black font-black text-xs sm:text-sm rounded-xl shadow-[3px_3px_0px_0px_#000] transition-all min-w-0';
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="space-y-4"
-    >
-      {/* Header Card */}
-      <div className="glass rounded-2xl p-5 sm:p-8 border-2 border-black shadow-[4px_4px_0px_0px_#000]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[#801618] text-white border border-black shadow-[1px_1px_0px_0px_#000]">
-                Verified Student Record
-              </span>
-              {isHidden && (
-                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-400 flex items-center gap-1">
-                  <Lock size={10} /> Marks Hidden
-                </span>
-              )}
-              {canEdit && (
-                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-green-100 text-green-800 border border-green-400">
-                  {isAdmin ? 'Admin Mode' : 'Your Account'}
-                </span>
-              )}
-            </div>
-
-            <h2 className="text-lg sm:text-2xl font-black text-textMain tracking-tight line-clamp-2">{student['Name']}</h2>
-            <p className="text-sm text-textMuted font-mono mt-0.5">Seat No: <span className="font-bold text-textMain">{student['Seat No']}</span></p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {/* CGPA Badge: Concrete vs Tentative vs Hidden */}
-            {!canViewMarks ? (
-              <div className="flex flex-col items-center px-4 py-2 border-2 border-black rounded-xl bg-gray-100 shadow-[2px_2px_0px_0px_#000]">
-                <span className="text-[10px] font-black text-gray-500 uppercase tracking-wider flex items-center gap-1">
-                  <Lock size={10} /> Private
-                </span>
-                <span className="text-xl sm:text-2xl font-black text-gray-700">Hidden</span>
-              </div>
-            ) : isConcrete ? (
-              <div className="flex flex-col items-center px-4 py-2.5 border-2 rounded-xl bg-[#801618] border-black shadow-[2px_2px_0px_0px_#000]">
-                <span className="text-[10px] font-black text-white/90 uppercase tracking-wider">CGPA</span>
-                <span className="text-2xl sm:text-3xl font-black text-white">{currentCalculatedCgpa}</span>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center px-4 py-2 border-2 border-dashed border-gray-400 rounded-xl bg-gray-50/90 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)]">
-                <TentativeCGPA 
-                  cgpa={currentCalculatedCgpa} 
-                  missingCount={missingCount} 
-                  partialSem={partialSem}
-                  size="lg" 
-                />
-              </div>
-            )}
-          </div>
-
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="space-y-4 min-w-0">
+      <div className="bg-white rounded-2xl p-4 sm:p-7 border-2 border-black shadow-[4px_4px_0px_0px_#000]">
+        <div className="flex flex-wrap items-center gap-1.5 mb-2.5 pr-10 sm:pr-0">
+          <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[#801618] text-white border border-black">
+            Student Record
+          </span>
+          {isHidden && (
+            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-400 inline-flex items-center gap-1">
+              <Lock size={10} /> Marks Hidden
+            </span>
+          )}
+          {canEdit && (
+            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-green-100 text-green-800 border border-green-400">
+              {isAdmin ? 'Admin Mode' : 'Your Account'}
+            </span>
+          )}
         </div>
 
-        {/* ── Privacy Status Banner ── */}
+        <h2 className="text-xl sm:text-2xl font-black text-textMain tracking-tight break-words leading-tight">{student['Name']}</h2>
+        <p className="text-sm text-textMuted font-mono mt-1 break-all">
+          Seat No: <span className="font-bold text-textMain">{student['Seat No']}</span>
+        </p>
+
         {!canViewMarks ? (
-          <div className="mt-5 p-4 bg-rose-50/90 border-2 border-black rounded-xl text-xs font-bold text-black shadow-[2px_2px_0px_0px_#000] flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#801618] text-white border border-black flex items-center justify-center shrink-0 mt-0.5 shadow-[1px_1px_0px_0px_#000]">
-              <Lock size={16} />
+          <div className="mt-4 p-3.5 bg-rose-50 border-2 border-black rounded-xl text-xs shadow-[2px_2px_0px_0px_#000] flex items-start gap-3">
+            <div className="w-8 h-8 rounded-lg bg-[#801618] text-white border border-black flex items-center justify-center shrink-0">
+              <Lock size={15} />
             </div>
-            <div className="flex-1">
-              <h4 className="font-black text-black text-sm">Marks Kept Private by Student</h4>
-              <p className="text-gray-600 text-xs mt-0.5 leading-relaxed">
-                This student has opted to keep their scores and CGPA hidden from public view. Only the student themselves or administration can view full transcripts.
-              </p>
-              <p className="text-[11px] text-gray-500 mt-2">
-                💡 Are you this student? <button onClick={() => openAuthModal('signin')} className="text-black font-black underline hover:text-[#801618] cursor-pointer">Sign in to your account</button> to view, claim, or edit your private records.
+            <div className="min-w-0">
+              <h4 className="font-black text-black text-sm">Marks kept private by student</h4>
+              <p className="text-gray-600 mt-0.5 leading-relaxed">This student chose to hide their scores. Only they or an admin can view them.</p>
+              <p className="text-[11px] text-gray-600 mt-2">
+                Are you this student?{' '}
+                <button onClick={() => openAuthModal('signin')} className="text-black font-black underline hover:text-[#801618]">
+                  Sign in
+                </button>
               </p>
             </div>
           </div>
         ) : isHidden && isOwner ? (
-          <div className="mt-5 p-3.5 bg-green-50 border-2 border-green-600 rounded-xl text-xs font-bold text-green-900 shadow-[2px_2px_0px_0px_#000] flex items-center gap-3">
-            <div className="w-7 h-7 rounded-lg bg-green-400 border border-green-700 flex items-center justify-center shrink-0">
-              <Lock size={13} className="text-black" />
-            </div>
-            <p className="flex-1">
-              <strong>Your Privacy is Active:</strong> Other students only see your name with a <em>"🔒 Hidden"</em> tag and cannot see your subject scores or CGPA. You can toggle public visibility anytime in your Profile.
+          <div className="mt-4 p-3 bg-green-50 border-2 border-green-600 rounded-xl text-xs font-semibold text-green-900 flex items-start gap-2.5">
+            <Lock size={14} className="shrink-0 mt-0.5" />
+            <p className="min-w-0">
+              <strong>Privacy is on:</strong> others see only your name with a hidden tag. Change this anytime from your Profile.
             </p>
           </div>
         ) : null}
 
-        {/* ── 3 PRIMARY ACTION BUTTONS ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-6 pt-5 border-t-2 border-black/10">
-          
-          {/* 1. EDIT MARKS BUTTON */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-5 pt-4 border-t-2 border-black/10">
           {isEditing ? (
             <div className="flex gap-2 w-full">
               <button
                 onClick={handleSaveAllMarks}
                 disabled={isSavingMarks}
-                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 bg-green-500 hover:bg-green-400 text-white border-2 border-black font-black text-xs sm:text-sm rounded-xl shadow-[3px_3px_0px_0px_#000] active:scale-95 transition-all"
+                className={`${btnBase} flex-1 bg-green-500 hover:bg-green-400 text-white disabled:opacity-60`}
               >
                 {isSavingMarks ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
                 <span>Save Marks</span>
@@ -457,412 +315,173 @@ export const StudentResultCard = ({
               <button
                 onClick={() => setIsEditing(false)}
                 disabled={isSavingMarks}
-                className="px-3 py-2.5 bg-white hover:bg-gray-100 text-black border-2 border-black font-black text-xs sm:text-sm rounded-xl shadow-[2px_2px_0px_0px_#000] active:scale-95 transition-all"
+                aria-label="Cancel editing"
+                className={`${btnBase} bg-white hover:bg-gray-100 text-black disabled:opacity-60`}
               >
                 <X size={15} />
               </button>
             </div>
           ) : (
-            <button
-              onClick={startEditing}
-              className="flex items-center justify-center gap-2 px-3 py-2.5 bg-[#801618] hover:bg-[#9b1b1e] text-white border-2 border-black font-black text-xs sm:text-sm rounded-xl shadow-[3px_3px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
-              title={canEdit ? "Edit your official marks" : "Sign in to edit this record"}
-            >
+            <button onClick={startEditing} className={`${btnBase} bg-[#801618] hover:bg-[#9b1b1e] text-white`}>
               <Edit3 size={15} strokeWidth={2.5} />
               <span>{canEdit ? 'Edit Marks' : 'Claim & Edit'}</span>
             </button>
           )}
 
-          {/* 2. LOAD INTO CALCULATOR BUTTON */}
           <button
             onClick={handlePrefill}
             disabled={!canViewMarks}
-            className={`flex items-center justify-center gap-2 px-3 py-2.5 border-2 border-black font-black text-xs sm:text-sm rounded-xl shadow-[3px_3px_0px_0px_#000] transition-all ${!canViewMarks ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-black hover:bg-gray-900 text-white active:translate-x-0.5 active:translate-y-0.5 cursor-pointer'}`}
-            title={canViewMarks ? "Load marks into the live GPA calculator & target simulator" : "Marks are private and cannot be loaded by other users"}
+            className={`${btnBase} ${canViewMarks ? 'bg-black hover:bg-gray-800 text-white' : 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'}`}
           >
             <Calculator size={15} strokeWidth={2.5} />
             <span>Load into Calculator</span>
           </button>
 
-          {/* 3. DOWNLOAD PDF TRANSCRIPT BUTTON */}
           <button
             onClick={() => {
               if (!canViewMarks) return;
               triggerConfetti();
-              toast.promise(
-                Promise.resolve(generateTranscriptPDF(student)),
-                {
-                  loading: 'Generating 1-page PDF transcript...',
-                  success: 'Official transcript downloaded!',
-                  error: 'Could not generate transcript.',
-                }
-              );
+              toast.promise(Promise.resolve(generateTranscriptPDF(student)), {
+                loading: 'Generating PDF transcript...',
+                success: 'Transcript downloaded!',
+                error: 'Could not generate transcript.',
+              });
             }}
             disabled={!canViewMarks}
-            className={`flex items-center justify-center gap-2 px-3 py-2.5 border-2 border-black font-black text-xs sm:text-sm rounded-xl shadow-[3px_3px_0px_0px_#000] transition-all ${!canViewMarks ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-white hover:bg-gray-100 text-black active:translate-x-0.5 active:translate-y-0.5 cursor-pointer'}`}
-            title={canViewMarks ? "Download official PDF transcript" : "Transcript is private"}
+            className={`${btnBase} ${canViewMarks ? 'bg-[#e6b400] hover:bg-[#f0c000] text-black' : 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'}`}
           >
             <Download size={15} strokeWidth={2.5} />
             <span>PDF Transcript</span>
           </button>
-
         </div>
 
-        {/* Share & Report links */}
-        <div className="flex items-center justify-between mt-3 flex-wrap gap-2">
+        <div className="flex items-center justify-between mt-3 flex-wrap gap-x-3 gap-y-2">
           {canViewMarks ? (
             <button
-              onClick={async () => {
-                const payload = buildCGPAShareText(currentCalculatedCgpa, student.name);
-                const shared = await shareNative(payload);
-                if (!shared) {
-                  const ok = await copyToClipboard(window.location.href);
-                  if (ok) {
-                    toast.success('Result link copied to clipboard! 🚀');
-                  } else {
-                    shareWhatsApp(payload);
-                  }
-                }
-              }}
-              className="text-[11px] font-bold text-gray-700 hover:text-black flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gray-300 hover:border-black bg-gray-50 transition-colors cursor-pointer"
+              onClick={handleShare}
+              className="text-[11px] font-bold text-gray-700 hover:text-black inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-gray-300 hover:border-black bg-gray-50"
               aria-label="Share student result"
             >
               <Share2 size={12} />
-              <span>Share Result</span>
+              <span>Share</span>
             </button>
-          ) : <div />}
+          ) : (
+            <span />
+          )}
           <button
             onClick={() => setIsReportModalOpen(true)}
-            className="text-[11px] font-bold text-red-600 hover:text-red-800 flex items-center gap-1 underline cursor-pointer"
+            className="text-[11px] font-bold text-red-600 hover:text-red-800 inline-flex items-center gap-1 underline"
           >
             <AlertTriangle size={12} />
-            <span>Report missing/erroneous mark</span>
+            <span>Report a missing or wrong mark</span>
           </button>
         </div>
-
       </div>
 
-
-      {/* Semester Cards */}
-      {[
-        { subs: sem1Subs, stats: s1Stats, label: 'Semester 1', accentColor: 'bg-blue-600', badgeClass: 'text-blue-700 bg-blue-50 border-blue-300' },
-        { subs: sem2Subs, stats: s2Stats, label: 'Semester 2', accentColor: 'bg-green-600', badgeClass: 'text-green-700 bg-green-50 border-green-300' },
-      ].map(({ subs, stats, label, accentColor, badgeClass }, si) => (
-        <motion.div
-          key={label}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 + si * 0.1 }}
-          className="glass rounded-xl border-border overflow-hidden"
-        >
-          {/* Sem header */}
-          <div className="flex items-center justify-between px-5 py-3 bg-surfaceHighlight border-b border-border">
-            <div className="flex items-center gap-2">
-              <div className={`w-3 h-3 rounded-sm ${accentColor}`} />
-              <span className="text-sm font-black text-textMain uppercase tracking-wider">{label}</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-textMuted">
-                {!canViewMarks ? `— / ${subs.reduce((a, s) => a + s.credits, 0)} Credit Hours` : `${stats.cr} / ${subs.reduce((a, s) => a + s.credits, 0)} Credit Hours`}
-              </span>
-              <span className={`text-sm font-black px-3 py-1 rounded-lg border-2 ${badgeClass}`}>
-                {!canViewMarks ? (
-                  <span className="flex items-center gap-1"><Lock size={12} /> GPA Hidden</span>
-                ) : (
-                  `GPA ${stats.gpa}`
-                )}
+      {DB_SEMESTERS.map(({ sem, courses }, si) => {
+        const theme = semTheme(sem);
+        const progress = semProgress(isEditing ? { ...student, ...editedMarks } : student, sem);
+        return (
+          <motion.section
+            key={sem}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 + si * 0.05 }}
+            className="bg-white rounded-xl border-2 border-black overflow-hidden shadow-[3px_3px_0px_0px_#000]"
+          >
+            <div className={`flex items-center justify-between gap-3 px-4 py-2.5 border-b-2 border-black ${theme.head}`}>
+              <div className="flex items-center gap-2 min-w-0">
+                <span className={`w-2.5 h-2.5 rounded-sm shrink-0 ${theme.bar}`} />
+                <h3 className="text-sm font-black uppercase tracking-wider text-black truncate">Semester {sem}</h3>
+              </div>
+              <span className={`shrink-0 text-[10px] font-black px-2 py-0.5 rounded border ${theme.chip}`}>
+                {canViewMarks ? `${progress.announced}/${progress.total} announced` : 'Private'}
               </span>
             </div>
-          </div>
+            <div className="px-4">
+              {courses.map(c => (
+                <CourseRow
+                  key={c.id}
+                  course={{ ...c, sem }}
+                  raw={isEditing ? editedMarks[c.id] : student[c.id]}
+                  isEditing={isEditing}
+                  canViewMarks={canViewMarks}
+                  onEdit={(id, v) => setEditedMarks(prev => ({ ...prev, [id]: v }))}
+                />
+              ))}
+            </div>
+          </motion.section>
+        );
+      })}
 
-          {/* Column headers */}
-          <div className="hidden sm:flex items-center gap-3 sm:gap-4 px-5 py-2 bg-surfaceHighlight/50 border-b border-border/30">
-            <span className="text-[9px] font-bold text-textMuted/60 uppercase w-14 shrink-0">Code</span>
-            <span className="flex-1 text-[9px] font-bold text-textMuted/60 uppercase">Course</span>
-            <span className="text-[9px] font-bold text-textMuted/60 uppercase w-24 text-center shrink-0">Credit Hours</span>
-            <span className="text-[9px] font-bold text-textMuted/60 uppercase w-32 text-right shrink-0">Marks / Grade / GP</span>
-          </div>
-
-          <div className="px-5">
-            {subs.map((sub, i) => (
-              <SubjectRow key={sub.id} sub={sub} delay={0.2 + si * 0.1 + i * 0.04} />
-            ))}
-          </div>
-
-          {/* Passing indicator */}
-          <div className="px-5 py-3 bg-surfaceHighlight/30 border-t border-border/30 flex items-center gap-2">
-            {!canViewMarks ? (
-              <span className="text-xs text-textMuted flex items-center gap-1 font-semibold"><Lock size={12} /> Status hidden for private record</span>
-            ) : s1Stats.rawGpa !== null && Number(s1Stats.rawGpa) >= 2.0 ? (
-              <><CheckCircle size={14} className="text-green-600" /><span className="text-xs font-semibold text-green-700">Passing{s1Stats.missing ? ' (Partial)' : ''}</span></>
-            ) : s1Stats.rawGpa !== null && Number(s1Stats.rawGpa) < 2.0 ? (
-              <><XCircle size={14} className="text-red-500" /><span className="text-xs font-semibold text-red-600">Below passing threshold{s1Stats.missing ? ' (Partial)' : ''}</span></>
-            ) : (
-              <span className="text-xs text-textMuted">No marks recorded</span>
-            )}
-          </div>
-        </motion.div>
-      ))}
-
-      {/* Semester 3 — In Progress */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.35 }}
-        className={`glass rounded-xl border-border overflow-hidden ${s3Stats.missing ? 'opacity-80' : ''}`}
-      >
-        <div className="flex items-center justify-between px-5 py-3 bg-amber-50 border-b-2 border-amber-300">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-sm bg-amber-500" />
-            <span className="text-sm font-black text-amber-900 uppercase tracking-wider">Semester 3</span>
-            {s3Stats.missing && <span className="ml-2 px-2 py-0.5 text-[9px] font-bold bg-amber-200 text-amber-800 border border-amber-400 rounded uppercase tracking-wider">In Progress</span>}
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-amber-700">
-              {!canViewMarks ? `— / ${sem3Subs.reduce((a, s) => a + s.credits, 0)} Credit Hours` : `${s3Stats.cr} / ${sem3Subs.reduce((a, s) => a + s.credits, 0)} Credit Hours`}
-            </span>
-            <span className="text-sm font-black px-3 py-1 rounded-lg border-2 text-amber-700 bg-amber-50 border-amber-300">
-              {!canViewMarks ? (
-                <span className="flex items-center gap-1"><Lock size={12} /> GPA Hidden</span>
-              ) : s3Stats.gpa === '—' || s3Stats.missing ? (
-                'Tentative'
-              ) : (
-                `GPA ${s3Stats.gpa}`
-              )}
-            </span>
-          </div>
-        </div>
-        <div className="hidden sm:flex items-center gap-3 px-5 py-2 bg-amber-50/50 border-b border-amber-200/50">
-          <span className="text-[9px] font-bold text-amber-700/60 uppercase w-14 shrink-0">Code</span>
-          <span className="flex-1 text-[9px] font-bold text-amber-700/60 uppercase">Course</span>
-          <span className="text-[9px] font-bold text-amber-700/60 uppercase w-24 text-center shrink-0">Credit Hours</span>
-          <span className="text-[9px] font-bold text-amber-700/60 uppercase w-32 text-right shrink-0">Marks / Grade / GP</span>
-        </div>
-        <div className="px-5">
-          {sem3Subs.map((sub) => {
-            const raw = isEditing ? editedMarks[sub.id] : student[sub.id];
-            const marks = raw !== undefined && raw !== null && raw !== '' && !isNaN(Number(raw)) ? Number(raw) : null;
-            const gp = marks !== null ? getGradePoint(marks) : null;
-            return (
-              <div key={sub.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 py-3 border-b border-amber-100/70 last:border-0">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 flex-1">
-                  <span className="text-[10px] font-black text-amber-600/60 w-14 shrink-0 font-mono hidden sm:block">{sub.code}</span>
-                  <div className="flex flex-col">
-                    <span className="text-xs sm:text-sm text-textMain font-medium leading-tight">{sub.name} <span className="sm:hidden text-[10px] text-amber-600/60 font-mono ml-1">({sub.code})</span></span>
-                    <span className="sm:hidden text-[10px] text-textMuted mt-0.5">{sub.credits} Credit Hours</span>
-                  </div>
-                </div>
-                <span className="hidden sm:block text-[10px] text-textMuted shrink-0 w-24 text-center">{sub.credits} Credit Hours</span>
-                {isEditing ? (
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
-                      value={editedMarks[sub.id] ?? ''}
-                      onChange={(e) => {
-                        const val = e.target.value === '' ? '' : Math.min(100, Math.max(0, Number(e.target.value)));
-                        setEditedMarks(prev => ({ ...prev, [sub.id]: val }));
-                      }}
-                      placeholder="0-100"
-                      className="w-20 px-2 py-1 bg-white border-2 border-black rounded font-mono font-bold text-sm text-black focus:outline-none focus:ring-2 focus:ring-[#801618] shadow-[1.5px_1.5px_0px_0px_#000]"
-                    />
-                    <span className="text-xs font-bold text-amber-700 w-10 text-right">
-                      {marks !== null ? `${getLetterGrade(marks)} (${gp})` : '—'}
-                    </span>
-                  </div>
-                ) : !canViewMarks ? (
-                  <span className="shrink-0 flex items-center gap-1 text-xs font-bold text-amber-800/60 font-mono bg-amber-100/60 px-2.5 py-1 rounded-lg border border-amber-200">
-                    <Lock size={11} className="opacity-70" /> Hidden by Student
-                  </span>
-                ) : marks === null ? (
-                  <span className="shrink-0 sm:w-32 text-left sm:text-right text-[10px] text-amber-500/70 italic pr-2">
-                    ⏳ Pending
-                  </span>
-                ) : (
-                  <div className="shrink-0 flex items-center justify-end gap-1.5 w-32">
-                    <span className={`text-sm ${getMarkColor(marks)} w-6 text-center`}>{marks}</span>
-                    <span className="text-[10px] bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded font-bold text-amber-700 w-6 text-center">{getLetterGrade(marks)}</span>
-                    <span className="text-xs font-bold text-amber-800 w-8 text-right">{gp?.toFixed(1)}</span>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {s3Stats.missing && (
-        <div className="px-5 py-3 bg-amber-50/30 border-t border-amber-100 flex items-center gap-2">
-          <AlertTriangle size={13} className="text-amber-500" />
-          <span className="text-xs text-amber-700 italic">Results not yet finalized — marks shown are tentative</span>
-        </div>
-        )}
-      </motion.div>
-
-      {/* Semester 4 */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.45 }}
-        className={`glass rounded-xl border-border overflow-hidden ${s4Stats.missing ? 'opacity-80' : ''}`}
-      >
-        <div className="flex items-center justify-between px-5 py-3 bg-amber-50 border-b-2 border-amber-300">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-sm bg-amber-500" />
-            <span className="text-sm font-black text-amber-900 uppercase tracking-wider">Semester 4</span>
-            {s4Stats.missing && <span className="ml-2 px-2 py-0.5 text-[9px] font-bold bg-amber-200 text-amber-800 border border-amber-400 rounded uppercase tracking-wider">In Progress</span>}
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-amber-700">
-              {!canViewMarks ? `— / ${sem4Subs.reduce((a, s) => a + s.credits, 0)} Credit Hours` : `${s4Stats.cr} / ${sem4Subs.reduce((a, s) => a + s.credits, 0)} Credit Hours`}
-            </span>
-            <span className="text-sm font-black px-3 py-1 rounded-lg border-2 text-amber-700 bg-amber-50 border-amber-300">
-              {!canViewMarks ? (
-                <span className="flex items-center gap-1"><Lock size={12} /> GPA Hidden</span>
-              ) : s4Stats.gpa === '—' || s4Stats.missing ? (
-                'Tentative'
-              ) : (
-                `GPA ${s4Stats.gpa}`
-              )}
-            </span>
-          </div>
-        </div>
-        <div className="hidden sm:flex items-center gap-3 px-5 py-2 bg-amber-50/50 border-b border-amber-200/50">
-          <span className="text-[9px] font-bold text-amber-700/60 uppercase w-14 shrink-0">Code</span>
-          <span className="flex-1 text-[9px] font-bold text-amber-700/60 uppercase">Course</span>
-          <span className="text-[9px] font-bold text-amber-700/60 uppercase w-24 text-center shrink-0">Credit Hours</span>
-          <span className="text-[9px] font-bold text-amber-700/60 uppercase w-32 text-right shrink-0">Marks / Grade / GP</span>
-        </div>
-        <div className="px-5">
-          {sem4Subs.map((sub) => {
-            const raw = isEditing ? editedMarks[sub.id] : student[sub.id];
-            const marks = raw !== undefined && raw !== null && raw !== '' && !isNaN(Number(raw)) ? Number(raw) : null;
-            const gp = marks !== null ? getGradePoint(marks) : null;
-            return (
-              <div key={sub.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 py-3 border-b border-amber-100/70 last:border-0">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 flex-1">
-                  <span className="text-[10px] font-black text-amber-600/60 w-14 shrink-0 font-mono hidden sm:block">{sub.code}</span>
-                  <div className="flex flex-col">
-                    <span className="text-xs sm:text-sm text-textMain font-medium leading-tight">{sub.name} <span className="sm:hidden text-[10px] text-amber-600/60 font-mono ml-1">({sub.code})</span></span>
-                    <span className="sm:hidden text-[10px] text-textMuted mt-0.5">{sub.credits} Credit Hours</span>
-                  </div>
-                </div>
-                <span className="hidden sm:block text-[10px] text-textMuted shrink-0 w-24 text-center">{sub.credits} Credit Hours</span>
-                {isEditing ? (
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
-                      value={editedMarks[sub.id] ?? ''}
-                      onChange={(e) => {
-                        const val = e.target.value === '' ? '' : Math.min(100, Math.max(0, Number(e.target.value)));
-                        setEditedMarks(prev => ({ ...prev, [sub.id]: val }));
-                      }}
-                      placeholder="0-100"
-                      className="w-20 px-2 py-1 bg-white border-2 border-black rounded font-mono font-bold text-sm text-black focus:outline-none focus:ring-2 focus:ring-[#801618] shadow-[1.5px_1.5px_0px_0px_#000]"
-                    />
-                    <span className="text-xs font-bold text-amber-700 w-10 text-right">
-                      {marks !== null ? `${getLetterGrade(marks)} (${gp})` : '—'}
-                    </span>
-                  </div>
-                ) : !canViewMarks ? (
-                  <span className="shrink-0 flex items-center gap-1 text-xs font-bold text-amber-800/60 font-mono bg-amber-100/60 px-2.5 py-1 rounded-lg border border-amber-200">
-                    <Lock size={11} className="opacity-70" /> Hidden by Student
-                  </span>
-                ) : marks === null ? (
-                  <span className="shrink-0 sm:w-32 text-left sm:text-right text-[10px] text-amber-500/70 italic pr-2">
-                    ⏳ Pending
-                  </span>
-                ) : (
-                  <div className="shrink-0 flex items-center justify-end gap-1.5 w-32">
-                    <span className={`text-sm ${getMarkColor(marks)} w-6 text-center`}>{marks}</span>
-                    <span className="text-[10px] bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded font-bold text-amber-700 w-6 text-center">{getLetterGrade(marks)}</span>
-                    <span className="text-xs font-bold text-amber-800 w-8 text-right">{gp?.toFixed(1)}</span>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {s4Stats.missing && (
-        <div className="px-5 py-3 bg-amber-50/30 border-t border-amber-100 flex items-center gap-2">
-          <AlertTriangle size={13} className="text-amber-500" />
-          <span className="text-xs text-amber-700 italic">Results not yet finalized — marks shown are tentative</span>
-        </div>
-        )}
-      </motion.div>
-
-      {/* Report Issue Modal */}
       <AnimatePresence>
         {isReportModalOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md"
+            className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm overflow-y-auto"
             onClick={() => !isSubmittingReport && setIsReportModalOpen(false)}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              initial={{ opacity: 0, scale: 0.95, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg glass rounded-3xl overflow-hidden border border-border shadow-2xl"
+              exit={{ opacity: 0, scale: 0.95, y: 16 }}
+              onClick={e => e.stopPropagation()}
+              className="w-full max-w-lg bg-white rounded-2xl border-2 border-black shadow-[5px_5px_0px_0px_#000] my-auto"
             >
-              <div className="p-6 sm:p-8">
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2.5 bg-red-500/10 text-red-500 rounded-xl border border-red-500/20">
-                      <AlertTriangle size={24} />
+              <div className="p-5 sm:p-7">
+                <div className="flex items-start justify-between gap-3 mb-5">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="p-2.5 bg-red-500/10 text-red-500 rounded-xl border border-red-500/20 shrink-0">
+                      <AlertTriangle size={22} />
                     </div>
-                    <div>
-                      <h3 className="text-xl font-black text-textMain tracking-tight">Report Issue</h3>
-                      <p className="text-sm text-textMuted">Submit corrections for missing or incorrect marks.</p>
+                    <div className="min-w-0">
+                      <h3 className="text-lg sm:text-xl font-black text-textMain tracking-tight">Report an Issue</h3>
+                      <p className="text-xs sm:text-sm text-textMuted">Submit a correction for a missing or wrong mark.</p>
                     </div>
                   </div>
                   <button
                     onClick={() => setIsReportModalOpen(false)}
                     disabled={isSubmittingReport}
-                    className="p-2 text-textMuted hover:text-textMain hover:bg-surfaceHighlight rounded-full transition-colors disabled:opacity-50"
+                    aria-label="Close report form"
+                    className="p-2 text-textMuted hover:text-textMain hover:bg-surfaceHighlight rounded-full disabled:opacity-50 shrink-0"
                   >
                     <XCircle size={20} />
                   </button>
                 </div>
 
                 {reportSuccess ? (
-                  <motion.div 
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex flex-col items-center justify-center py-8 text-center"
-                  >
+                  <div className="flex flex-col items-center justify-center py-8 text-center">
                     <div className="w-16 h-16 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center border-2 border-green-500 mb-4">
                       <CheckCircle size={32} />
                     </div>
-                    <h4 className="text-xl font-bold text-textMain mb-2">Report Submitted!</h4>
-                    <p className="text-textMuted text-sm">We've received your request and will review it shortly.</p>
-                  </motion.div>
+                    <h4 className="text-lg font-bold text-textMain mb-1">Report submitted</h4>
+                    <p className="text-textMuted text-sm">We'll review it shortly.</p>
+                  </div>
                 ) : (
                   <form onSubmit={handleReportSubmit} className="space-y-4">
-                    <div className="flex gap-4 p-4 bg-surfaceHighlight/50 rounded-xl border border-border/50">
-                      <div className="flex-1">
-                        <span className="text-[10px] font-bold text-textMuted uppercase tracking-wider block mb-1">Name</span>
-                        <span className="text-sm font-semibold text-textMain">{student['Name']}</span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-surfaceHighlight/60 rounded-xl border border-black/10">
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-bold text-textMuted uppercase tracking-wider block mb-0.5">Name</span>
+                        <span className="text-sm font-semibold text-textMain break-words">{student['Name']}</span>
                       </div>
-                      <div className="flex-1">
-                        <span className="text-[10px] font-bold text-textMuted uppercase tracking-wider block mb-1">Seat No</span>
-                        <span className="text-sm font-bold text-textMain">{student['Seat No']}</span>
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-bold text-textMuted uppercase tracking-wider block mb-0.5">Seat No</span>
+                        <span className="text-sm font-bold text-textMain font-mono break-all">{student['Seat No']}</span>
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold text-textMain uppercase tracking-wider pl-1">Describe the Issue</label>
+                    <div className="space-y-1.5">
+                      <label htmlFor="report-message" className="text-xs font-bold text-textMain uppercase tracking-wider">
+                        Describe the issue
+                      </label>
                       <textarea
+                        id="report-message"
                         value={reportMessage}
-                        onChange={(e) => setReportMessage(e.target.value)}
-                        placeholder="e.g. My marks for Applied Physics are missing. I got 78."
-                        className="w-full h-32 px-4 py-3 bg-surface border border-border rounded-xl focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-all text-sm text-textMain resize-none placeholder:text-textMuted/50"
+                        onChange={e => setReportMessage(e.target.value)}
+                        placeholder="e.g. My Applied Physics marks are missing. I got 78."
+                        className="w-full h-28 px-3.5 py-3 bg-white border-2 border-black rounded-xl outline-none text-base sm:text-sm text-textMain resize-none"
                         required
                         disabled={isSubmittingReport}
                       />
@@ -871,12 +490,16 @@ export const StudentResultCard = ({
                     <button
                       type="submit"
                       disabled={isSubmittingReport || !reportMessage.trim()}
-                      className="w-full mt-4 flex items-center justify-center gap-2 py-4 bg-brand-500 hover:bg-brand-600 disabled:bg-surfaceHighlight disabled:text-textMuted disabled:cursor-not-allowed text-white font-bold rounded-xl transition-all active:scale-95 shadow-lg shadow-brand-500/20"
+                      className={`${btnBase} w-full bg-[#801618] hover:bg-[#9b1b1e] text-white disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                       {isSubmittingReport ? (
-                        <><Loader2 size={18} className="animate-spin" /> Submitting...</>
+                        <>
+                          <Loader2 size={17} className="animate-spin" /> Submitting...
+                        </>
                       ) : (
-                        <><Send size={18} /> Submit Report</>
+                        <>
+                          <Send size={17} /> Submit Report
+                        </>
                       )}
                     </button>
                   </form>

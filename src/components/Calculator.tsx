@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { motion, type Variants } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import { 
@@ -17,7 +16,6 @@ import {
 } from '../lib/utils';
 import { validateMarks } from '../lib/validation';
 import { TentativeCGPA } from './TentativeCGPA';
-import { Semester5Modal } from './Semester5Modal';
 
 const itemVariants: Variants = {
   hidden: { opacity: 0, y: 24, scale: 0.98 },
@@ -158,9 +156,6 @@ export const Calculator = ({
   cgpa,
 }: any) => {
 
-  const [isSem5ModalOpen, setIsSem5ModalOpen] = useState(false);
-  const [selectedSem5Code, setSelectedSem5Code] = useState<string | null>(null);
-
   const getSemStats = (courses: any[], grades: Record<string, number | ''> | undefined) => {
     let totalQP = 0;
     let totalCredits = 0;
@@ -207,12 +202,6 @@ export const Calculator = ({
 
   return (
     <>
-      <Semester5Modal 
-        isOpen={isSem5ModalOpen}
-        onClose={() => setIsSem5ModalOpen(false)}
-        selectedCourseCode={selectedSem5Code}
-      />
-
       <motion.div 
         initial="hidden"
         whileInView="show"
@@ -370,7 +359,7 @@ export const Calculator = ({
           </div>
         </motion.div>
 
-        {/* ── SEMESTER 4 CARD (Exams Approaching) ── */}
+        {/* ── SEMESTER 4 CARD (Results Awaited) ── */}
         <motion.div 
           variants={itemVariants}
           whileHover={{ y: -3 }}
@@ -388,7 +377,7 @@ export const Calculator = ({
                     <h2 className="text-xl sm:text-2xl font-black text-textMain tracking-tight">Semester Four</h2>
                     <span className="flex items-center gap-1 text-[9px] sm:text-[10px] font-mono font-bold bg-[#801618] text-white px-2 py-0.5 rounded border border-black uppercase tracking-wider">
                       <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                      Exams Approaching
+                      Results Awaited
                     </span>
                   </div>
                   <p className="text-[10px] sm:text-xs font-mono font-bold text-textMuted uppercase tracking-wider mt-0.5">18 Total Credit Hours</p>
@@ -440,25 +429,13 @@ export const Calculator = ({
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-xl sm:text-2xl font-black text-textMain tracking-tight">Semester Five</h2>
                     <span className="flex items-center gap-1 text-[9px] sm:text-[10px] font-mono font-bold bg-amber-400 text-black px-2 py-0.5 rounded border border-black uppercase tracking-wider">
-                      BS 3rd Year • Upcoming
+                      Starts January
                     </span>
                   </div>
                   <p className="text-[10px] sm:text-xs font-mono font-bold text-textMuted uppercase tracking-wider mt-0.5">18 Total Credit Hours</p>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedSem5Code('CS-551');
-                  setIsSem5ModalOpen(true);
-                }}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-black hover:bg-neutral-800 text-white text-xs font-black rounded-xl border border-black shadow-[2px_2px_0px_0px_#801618] active:scale-95 transition-all shrink-0"
-              >
-                <BookOpen size={13} strokeWidth={2.5} />
-                <span className="hidden sm:inline">Syllabus Outlines</span>
-                <span className="sm:hidden">Syllabus</span>
-              </button>
             </div>
 
             <div className="space-y-2 sm:space-y-2.5 relative z-10">

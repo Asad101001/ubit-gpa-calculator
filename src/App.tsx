@@ -568,7 +568,7 @@ function App() {
                         <Analytics
                           bestCourse={bestCourse} worstCourse={worstCourse}
                           chartData={chartData}
-                          sem1Grades={sem1Grades} sem2Grades={sem2Grades} sem3Grades={sem3Grades}
+                          sem1Grades={sem1Grades} sem2Grades={sem2Grades} sem3Grades={sem3Grades} sem4Grades={sem4Grades}
                         />
 
                         <Leaderboard
