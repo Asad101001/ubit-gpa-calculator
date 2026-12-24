@@ -62,7 +62,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
               loading="eager"
             />
 
-            <div className="relative bg-gradient-to-t from-black/95 via-black/60 to-black/10 flex items-end p-4 pt-32 sm:p-8 sm:pt-32 min-h-[18rem] sm:min-h-[20rem] md:min-h-[22rem]">
+            <div className="relative bg-gradient-to-t from-black/95 via-black/60 to-black/15 flex items-end p-4 pt-20 sm:p-8 sm:pt-28 min-h-[15rem] sm:min-h-[20rem] md:min-h-[22rem]">
               <div className="text-left max-w-3xl w-full">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#801618] text-white border-2 border-black font-black text-[10px] sm:text-xs tracking-wider uppercase mb-2 shadow-[1.5px_1.5px_0px_0px_#000]">
                   <BookOpen size={11} strokeWidth={2.5} />
@@ -108,7 +108,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
         {/* ── 2. FOUR MAIN MODULE CARDS ── */}
         <motion.section variants={itemVariants} className="space-y-3">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#801618] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#801618]" />
             <h3 className="text-xs font-black font-mono uppercase tracking-wider text-textMuted">
               Explore Platform Features
             </h3>
@@ -164,7 +164,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                 <div
                   key={card.id}
                   onClick={card.action}
-                  className="group p-4 sm:p-5 rounded-2xl bg-surface border-2 border-black shadow-[4px_4px_0px_0px_#000] hover:shadow-[2px_2px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer flex flex-col justify-between"
+                  className="group p-4 sm:p-5 rounded-2xl bg-surface border border-black/15 sm:border-2 sm:border-black shadow-sm sm:shadow-[4px_4px_0px_0px_#000] sm:hover:shadow-[2px_2px_0px_0px_#000] sm:hover:translate-x-0.5 sm:hover:translate-y-0.5 transition-all cursor-pointer flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
@@ -197,7 +197,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
         <motion.section variants={itemVariants} className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-amber-500" />
               <h3 className="text-xs font-black font-mono uppercase tracking-wider text-textMuted">
                 Official Department Records & Gazettes
               </h3>

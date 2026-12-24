@@ -140,6 +140,23 @@
       border-radius: 10px !important;
       box-shadow: none !important;
     }
+
+    /* Soften raw Tailwind double-borders & hard offset shadows on small screens */
+    main [class*="shadow-["] {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+    }
+    header [class*="shadow-["] {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+    }
+    main .border-2.border-black,
+    main [class*="border-2"][class*="border-black"] {
+      border-width: 1px !important;
+      border-color: rgba(0, 0, 0, 0.14) !important;
+    }
+    header .border-2.border-black {
+      border-width: 1px !important;
+      border-color: rgba(0, 0, 0, 0.18) !important;
+    }
   }
 
   /* Gradient text reset for brutalist style */

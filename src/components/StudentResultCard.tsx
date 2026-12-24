@@ -10,6 +10,7 @@ import { semProgress, normalizeSeat, type StudentRow } from '../lib/resultsHelpe
 import { semTheme } from '../lib/semTheme';
 import { triggerConfetti } from '../lib/confetti';
 import { useAuthStore } from '../store/useAuthStore';
+import { useEscapeKey } from '../lib/useEscapeKey';
 import { supabase } from '../lib/supabase';
 
 type Grades = Record<string, number | ''>;
@@ -64,10 +65,7 @@ const CourseRow = ({ course, raw, isEditing, canViewMarks, onEdit }: RowProps) =
     right = <span className="text-[11px] font-bold text-gray-400 italic">Pending</span>;
   } else {
     right = (
-      <div className="flex items-center gap-2">
-        <span className={`font-mono font-black text-base ${getMarkColor(marks)}`}>{marks}</span>
-        <span className="min-w-[2rem] text-center text-[11px] font-black bg-black text-white px-1.5 py-0.5 rounded">{getLetterGrade(marks)}</span>
-      </div>
+      <span className={`font-mono font-black text-base ${getMarkColor(marks)}`}>{marks}</span>
     );
   }
 
@@ -99,6 +97,8 @@ export const StudentResultCard = ({
   const [reportMessage, setReportMessage] = useState('');
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
   const [reportSuccess, setReportSuccess] = useState(false);
+
+  useEscapeKey(isReportModalOpen && !isSubmittingReport, () => setIsReportModalOpen(false));
 
   const seatUpper = normalizeSeat(student['Seat No']);
   const isOwner = !!profile?.seat_no && normalizeSeat(profile.seat_no) === seatUpper;
@@ -249,7 +249,7 @@ export const StudentResultCard = ({
     }
   };
 
-  const btnBase = 'flex items-center justify-center gap-2 px-3 py-3 border-2 border-black font-black text-xs sm:text-sm rounded-xl shadow-[3px_3px_0px_0px_#000] transition-all min-w-0';
+  const btnBase = 'flex items-center justify-center gap-2 px-3 py-2.5 sm:py-3 border border-black/20 sm:border-2 sm:border-black font-black text-xs sm:text-sm rounded-xl shadow-sm sm:shadow-[3px_3px_0px_0px_#000] transition-all min-w-0';
 
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="space-y-4 min-w-0">

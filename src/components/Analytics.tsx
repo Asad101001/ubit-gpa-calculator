@@ -51,7 +51,7 @@ export const MetricCard = ({ title, value, subtitle, icon: Icon, highlight = fal
 
 export const Analytics = ({
   bestCourse, worstCourse, chartData,
-  sem1Grades, sem2Grades, sem3Grades, sem4Grades,
+  sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem5Grades,
 }: any) => {
 
   const filledEntries = (chartData || []).filter((d: any) => d.isFilled);
@@ -85,41 +85,42 @@ export const Analytics = ({
             <h2 className="text-2xl sm:text-3xl font-black text-textMain tracking-tight">Advanced Analytics</h2>
           </div>
 
-          <button
-            onClick={async () => {
-              const hasMissingMarks = Object.values(sem1Grades).some(m => m === '') || Object.values(sem2Grades).some(m => m === '');
-              if (hasMissingMarks) {
-                alert("Cannot generate transcript: Marks are missing for one or more subjects.");
-                return;
-              }
-              const studentObj: Record<string, any> = {
-                'Name': localStorage.getItem('submitName') || 'Guest Student',
-                'Seat No': 'Calculator Preview'
-              };
-              const mapCodeToId = (code: string) => code.toLowerCase().replace('-', '');
-              Object.entries(sem1Grades).forEach(([code, mark]) => {
-                if (mark !== '') studentObj[mapCodeToId(code)] = mark;
-              });
-              Object.entries(sem2Grades).forEach(([code, mark]) => {
-                if (mark !== '') studentObj[mapCodeToId(code)] = mark;
-              });
-              [sem3Grades, sem4Grades].forEach(g => {
-                if (g) Object.entries(g).forEach(([code, mark]) => {
-                  if (mark !== '') studentObj[mapCodeToId(code)] = mark;
-                });
-              });
-              const { generateTranscriptPDF } = await import('../lib/transcriptGenerator');
-              generateTranscriptPDF(studentObj);
-            }}
-            className={`flex items-center gap-2 px-5 py-2.5 font-black text-xs rounded-xl border-2 border-black transition-all shadow-[2px_2px_0px_0px_#000] active:scale-95 group ${
-              (Object.values(sem1Grades).some(m => m === '') || Object.values(sem2Grades).some(m => m === ''))
-              ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed opacity-60 shadow-none' 
-              : 'bg-white hover:bg-[#801618] hover:text-white text-black'
-            }`}
-          >
-            <Download size={15} strokeWidth={2.5} />
-            <span>Download Unofficial Transcript</span>
-          </button>
+          {(() => {
+            const allGradeGroups = [sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem5Grades].filter(Boolean);
+            const hasAnyMark = allGradeGroups.some((g: Record<string, unknown>) =>
+              Object.values(g).some(m => m !== '' && m !== null && m !== undefined)
+            );
+            return (
+              <button
+                onClick={async () => {
+                  if (!hasAnyMark) return;
+                  const studentObj: Record<string, any> = {
+                    'Name': localStorage.getItem('submitName') || 'Guest Student',
+                    'Seat No': 'Calculator Preview',
+                  };
+                  const mapCodeToId = (code: string) => code.toLowerCase().replace('-', '');
+                  allGradeGroups.forEach((g: Record<string, unknown>) => {
+                    Object.entries(g).forEach(([code, mark]) => {
+                      if (mark !== '' && mark !== null && mark !== undefined) {
+                        studentObj[mapCodeToId(code)] = mark;
+                      }
+                    });
+                  });
+                  const { generateTranscriptPDF } = await import('../lib/transcriptGenerator');
+                  generateTranscriptPDF(studentObj);
+                }}
+                disabled={!hasAnyMark}
+                className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 font-black text-xs rounded-xl border border-black/20 sm:border-2 sm:border-black transition-all shadow-sm sm:shadow-[2px_2px_0px_0px_#000] active:scale-95 w-full sm:w-auto ${
+                  !hasAnyMark
+                    ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60 shadow-none'
+                    : 'bg-white hover:bg-[#801618] hover:text-white text-black'
+                }`}
+              >
+                <Download size={15} strokeWidth={2.5} />
+                <span>Download PDF Transcript</span>
+              </button>
+            );
+          })()}
         </motion.div>
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-6 mb-4 sm:mb-6">

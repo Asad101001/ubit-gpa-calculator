@@ -89,7 +89,7 @@ const StudentCard = ({ student, index, meta, view, courses, onOpen, onEdit }: Ca
           onOpen();
         }
       }}
-      className={`rounded-2xl border-2 border-black p-3.5 sm:p-4 cursor-pointer min-w-0 shadow-[3px_3px_0px_0px_#000] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none ${
+      className={`rounded-2xl border border-black/15 sm:border-2 sm:border-black p-3.5 sm:p-4 cursor-pointer min-w-0 shadow-sm sm:shadow-[3px_3px_0px_0px_#000] transition-transform sm:hover:-translate-y-0.5 active:scale-[0.99] focus-visible:outline-none ${
         isOwner ? 'bg-amber-50 border-l-[6px] border-l-[#801618]' : 'bg-white'
       }`}
     >
