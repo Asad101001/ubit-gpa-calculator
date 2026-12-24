@@ -178,6 +178,12 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
   const [modalStartEditing, setModalStartEditing] = useState(false);
   const [isMarksheetsModalOpen, setIsMarksheetsModalOpen] = useState(false);
 
+  useEffect(() => {
+    const handler = () => setIsMarksheetsModalOpen(true);
+    window.addEventListener('ubit:open-marksheets', handler);
+    return () => window.removeEventListener('ubit:open-marksheets', handler);
+  }, []);
+
   const [viewMode, setViewMode] = useState<'cards' | 'table'>(() => {
     if (typeof window === 'undefined') return 'cards';
     const saved = localStorage.getItem('results_view_mode');

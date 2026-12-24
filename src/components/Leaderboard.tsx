@@ -185,7 +185,7 @@ export const SubmitModal = ({ isOpen, onClose, onSubmit, name, setName, isSubmit
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight">Join the Leaderboard</h2>
               <p className="text-gray-600 font-medium mb-5 text-xs sm:text-sm mt-1">
-                Post your calculated CGPA of <strong className="text-black font-mono font-black">{currentCgpa}</strong> to the official Batch '28 rankings.
+                Post your calculated CGPA of <strong className="text-black font-mono font-black">{currentCgpa}</strong> to the Batch '28 class rankings.
               </p>
               
               <form onSubmit={handleFormSubmit} className="w-full space-y-4 text-left">

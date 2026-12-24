@@ -13,10 +13,7 @@ export const Footer = ({ navigateTo }: { navigateTo?: (view: ViewType) => void }
 
   const openResultsArchive = () => {
     navigateTo?.('results');
-    setTimeout(() => {
-      const btn = document.querySelector('button[title*="marksheet" i], button[aria-label*="marksheet" i]') as HTMLButtonElement | null;
-      if (btn) btn.click();
-    }, 180);
+    window.dispatchEvent(new CustomEvent('ubit:open-marksheets'));
   };
 
   return (

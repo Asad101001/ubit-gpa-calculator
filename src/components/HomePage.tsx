@@ -111,9 +111,9 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
         <motion.section variants={itemVariants} className="space-y-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#801618]" />
-            <h3 className="text-xs font-black font-mono uppercase tracking-wider text-textMuted">
+            <h2 className="text-xs font-black font-mono uppercase tracking-wider text-textMuted">
               Explore Platform Features
-            </h3>
+            </h2>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
@@ -177,9 +177,9 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                         {card.badge}
                       </span>
                     </div>
-                    <h4 className="text-sm sm:text-base font-black text-textMain group-hover:text-[#801618] transition-colors leading-tight">
+                    <h3 className="text-sm sm:text-base font-black text-textMain group-hover:text-[#801618] transition-colors leading-tight">
                       {card.title}
-                    </h4>
+                    </h3>
                     <p className="hidden sm:block text-xs text-textMuted font-medium mt-1.5 leading-relaxed">
                       {card.desc}
                     </p>
@@ -200,9 +200,9 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-500" />
-              <h3 className="text-xs font-black font-mono uppercase tracking-wider text-textMuted">
-                Official Department Records & Gazettes
-              </h3>
+              <h2 className="text-xs font-black font-mono uppercase tracking-wider text-textMuted">
+                Department Records & Gazettes
+              </h2>
             </div>
             <span className="text-[10px] font-mono font-bold text-gray-500 uppercase hidden sm:inline">
               Physical Marksheet Scans (PDF)
@@ -216,9 +216,9 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="text-base sm:text-xl font-black text-black">
+                  <h3 className="text-base sm:text-xl font-black text-black">
                     Physical University Marksheets (PDF Archive)
-                  </h4>
+                  </h3>
                   <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#801618] text-white border border-black uppercase">
                     Sem 1 – {Math.max(...OFFICIAL_MARKSHEETS.map(m => m.semester))} Scans
                   </span>

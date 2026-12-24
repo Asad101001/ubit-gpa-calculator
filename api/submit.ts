@@ -116,7 +116,11 @@ export default async function handler(req: Request) {
 
   const supabaseUrl = (globalThis as any).process?.env?.VITE_SUPABASE_URL ?? '';
   const supabaseKey = (globalThis as any).process?.env?.VITE_SUPABASE_ANON_KEY ?? '';
-  const serviceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY || supabaseKey;
+  const rawServiceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY;
+  if (!rawServiceKey) {
+    console.warn('[api/submit] SUPABASE_SERVICE_ROLE_KEY missing; falling back to anon key.');
+  }
+  const serviceKey = rawServiceKey || supabaseKey;
 
   try {
     // ── 1. Require authenticated session ────────────────────────────────────

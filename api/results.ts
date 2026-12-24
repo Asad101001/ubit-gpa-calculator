@@ -61,7 +61,11 @@ export default async function handler(req: Request) {
   const supabaseUrl = (globalThis as any).process?.env?.VITE_SUPABASE_URL ?? '';
   const supabaseKey = (globalThis as any).process?.env?.VITE_SUPABASE_ANON_KEY ?? '';
   // Service role key is required under strict RLS so hidden marks are never queried directly by clients
-  const serviceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY || supabaseKey;
+  const rawServiceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY;
+  if (!rawServiceKey) {
+    console.warn('[api/results] SUPABASE_SERVICE_ROLE_KEY missing; falling back to anon key.');
+  }
+  const serviceKey = rawServiceKey || supabaseKey;
 
   try {
     // Optionally identify authenticated caller so an owner or admin can view their own hidden marks

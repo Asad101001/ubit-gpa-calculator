@@ -74,9 +74,9 @@ export const GRADING_SCALE_LEGEND: { grade: string; range: string; gp: string }[
 ];
 
 const parseRawMark = (raw: unknown): number | null => {
-  if (raw === undefined || raw === null || raw === '') return null;
+  if (raw === undefined || raw === null || raw === '' || typeof raw === 'boolean') return null;
   const num = Number(raw);
-  if (!Number.isFinite(num)) return null;
+  if (!Number.isFinite(num) || num < 0 || num > 100) return null;
   return num;
 };
 

@@ -123,7 +123,7 @@ export const StudentResultCard = ({
 
   const startEditing = () => {
     if (!user) {
-      toast('Sign in to your student account to edit your official marks.', { icon: '🔒' });
+      toast('Sign in to your student account to edit your marks.', { icon: '🔒' });
       openAuthModal('signin');
       return;
     }
@@ -159,19 +159,21 @@ export const StudentResultCard = ({
         return;
       }
 
-      const { error: sbError } = await supabase.from('student_results').update(updates).eq('seat_no', targetSeatNo);
-
-      if (sbError) {
-        const { data: { session } } = await supabase.auth.getSession();
-        const res = await fetch('/api/update-marks', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}` },
-          body: JSON.stringify({ seat_no: targetSeatNo, marks_payload: updates }),
-        });
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || sbError.message || 'Failed to update marks.');
-        }
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error('Your session expired. Please sign in again.');
+      }
+      const res = await fetch('/api/update-marks', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ seat_no: targetSeatNo, marks_payload: updates }),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Failed to update marks.');
       }
 
       setOverrides(prev => ({ ...prev, ...updates }));

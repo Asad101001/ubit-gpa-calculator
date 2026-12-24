@@ -74,6 +74,19 @@ describe('Academic Transcript Statistics (computeSemStats)', () => {
     expect(stats.gpa).toBeCloseTo(10.2 / 7, 4);
   });
 
+  it('should ignore out-of-range marks (<0 or >100) and booleans', () => {
+    const stats = computeSemStats(SEM1_COURSES, {
+      cs351: -5,
+      cs353: 150,
+      cs355: true,
+      cs357: 80,
+    });
+    expect(stats.totalCr).toBe(3);
+    expect(stats.passedCount).toBe(1);
+    expect(stats.pendingCount).toBe(5);
+    expect(stats.gpa).toBeCloseTo(3.8, 2);
+  });
+
   it('should return null GPA when student has no completed marks', () => {
     const stats = computeSemStats(SEM1_COURSES, {});
     expect(stats.totalCr).toBe(0);
