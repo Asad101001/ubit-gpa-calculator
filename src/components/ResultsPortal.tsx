@@ -8,7 +8,7 @@ import { useAuthStore } from '../store/useAuthStore';
 import { supabase } from '../lib/supabase';
 import { getMarksheetBySubject } from '../lib/resultsArchive';
 import { SECTION_A_SEATS } from '../lib/sectionA';
-import { DB_COURSES, DB_SEMESTERS, getLetterGrade, getMarkColor, type CatalogCourse } from '../lib/utils';
+import { DB_COURSES, DB_SEMESTERS, getMarkColor, type CatalogCourse } from '../lib/utils';
 import { parseMark } from '../lib/gpa';
 import { UNANNOUNCED, allSemProgress, normalizeSeat, type StudentRow } from '../lib/resultsHelpers';
 import { semTheme } from '../lib/semTheme';
@@ -48,12 +48,9 @@ const SortIcon = ({ active, dir }: { active: boolean; dir: 'asc' | 'desc' }) =>
 
 const MarkBadge = ({ raw, compact = false }: { raw: unknown; compact?: boolean }) => {
   const m = parseMark(raw);
-  if (m === null) return <span className="text-[11px] font-bold text-gray-400 italic">Pending</span>;
+  if (m === null) return <span className="text-xs font-bold text-gray-400 italic">Pending</span>;
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className={`font-mono font-black ${compact ? 'text-sm' : 'text-base'} ${getMarkColor(m)}`}>{m}</span>
-      <span className="text-[10px] font-black bg-black text-white px-1.5 py-0.5 rounded">{getLetterGrade(m)}</span>
-    </span>
+    <span className={`font-mono font-black ${compact ? 'text-sm' : 'text-base'} ${getMarkColor(m)}`}>{m}</span>
   );
 };
 
