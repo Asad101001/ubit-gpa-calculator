@@ -1,32 +1,38 @@
-# API Documentation
+# Serverless API Reference
 
-All backend endpoints run as Vercel Edge Serverless Functions inside `api/`.
+All endpoints live under `api/` and are deployed as Vercel Serverless Functions backed by Supabase.
 
-## `GET /api/results`
-Returns the Section A roster results (Semesters 1–4).
-- **Server-side privacy masking:** If a student's `profiles.show_results_publicly` is `false` (or `student_results.is_hidden` is `true`), all subject marks (`cs351`–`cs462`) are replaced with `null` on the server unless the caller sends a valid `Authorization: Bearer <token>` belonging to that student's `seat_no` or an admin.
-- **Caching:** `public, s-maxage=60, stale-while-revalidate=300` for anonymous requests; `private, no-store` (`Vary: Authorization`) for authenticated owner/admin requests.
+## Endpoint Summary
 
-## `GET /api/leaderboard`
-Returns public leaderboard rankings ordered by `cgpa DESC NULLS LAST`.
-- **Columns returned:** `id, name, cgpa, gpa1, gpa2, gpa3, gpa4, seat_no, created_at`.
-- Never selects or returns `ip_address`.
+| Endpoint | Method | Auth | Purpose |
+| --- | --- | --- | --- |
+| `/api/results` | `GET` | Optional Bearer JWT | Returns class results (`Sem 1–4`). Strips hidden students' marks to `null` for unauthorized callers. |
+| `/api/leaderboard` | `GET` | Public | Returns public leaderboard (`name`, `seat_no`, `cgpa`, `gpa1`–`gpa4`, `created_at`). Never returns `email` or `ip_address`. |
+| `/api/submit` | `POST` | Required Bearer JWT | Server-computes CGPA and semester GPAs from `student_results` and upserts the caller's leaderboard row by `seat_no`. |
+| `/api/update-marks` | `POST` | Required Bearer JWT | Updates marks for a verified owner (`is_verified = true`) or admin (`is_admin = true`) and records edits in `mark_audit_log`. |
+| `/api/update-visibility` | `POST` | Required Bearer JWT | Updates `profiles.show_results_publicly` and syncs `student_results.is_hidden`. |
 
-## `POST /api/submit`
-Submits or updates the authenticated user's leaderboard entry.
-- **Auth required:** Returns `401` without a valid Supabase JWT.
-- **Server-side CGPA computation:** Ignores client-supplied `cgpa`/`gpa*` values and computes `cgpa`, `gpa1`, `gpa2`, `gpa3`, and `gpa4` directly from `student_results` using the UBIT 4.0 grading scale.
-- **Conflict key:** Upserts strictly by `seat_no` (from the caller's profile). Never stores `ip_address`.
+## Detailed Notes
 
-## `POST /api/update-marks`
-Updates one or more subject marks (Semesters 1–4) for a student.
-- **Auth required:** Returns `401` without a valid JWT.
-- **Authorization:** Requires `is_admin = true`, OR matching `seat_no` with `is_verified = true` (`403` otherwise).
-- **Audit logging:** Best-effort writes every mark change (`actor_id`, `actor_email`, `is_admin_action`, `target_seat_no`, `changes`) to `public.mark_audit_log`.
+### `GET /api/results`
+- Reads `student_results` and `public_profile_visibility` using the server-side Supabase key.
+- When `is_hidden` is `true` (or `show_results_publicly` is `false`), all course mark fields are overwritten with `null` unless the request includes a valid Bearer JWT belonging to that seat's owner or an admin (`is_admin = true`).
+- Response headers: `Cache-Control: private, no-store` and `Vary: Authorization` so CDN caches never leak private scores.
 
-## `POST /api/update-visibility`
-Updates the authenticated user's `profiles.show_results_publicly` boolean and syncs `student_results.is_hidden` using `SUPABASE_SERVICE_ROLE_KEY`.
+### `GET /api/leaderboard`
+- Explicit column projection excludes sensitive metadata (`ip_address`, `email`).
+- Returns `gpa1`, `gpa2`, `gpa3`, and `gpa4` alongside `cgpa`.
 
-## `POST /api/admin-delete-user`
-Deletes a target user from both `auth.users` and `public.profiles`.
-- **Auth required:** Strictly requires `is_admin = true` verified via `SUPABASE_SERVICE_ROLE_KEY`. Prevents self-deletion.
+### `POST /api/submit`
+- Rejects unauthenticated requests (`401`).
+- Recomputes `cgpa` and semester GPAs server-side from authoritative database marks rather than trusting client-supplied scores.
+- Upserts by `seat_no` (prevents duplicate or spoofed entries).
+
+### `POST /api/update-marks`
+- Validates course keys against `VALID_DB_SUBJECTS` (`Sem 1–4`).
+- Requires `is_verified = true` for non-admin owners.
+- Best-effort writes before/after values and timestamp into `mark_audit_log`.
+
+### `POST /api/update-visibility`
+- Syncs both `profiles.show_results_publicly` and `student_results.is_hidden`.
+- URI-encodes user IDs and sets CORS headers.

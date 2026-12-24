@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ShieldCheck, Scale, FileText, Check, AlertCircle, Info, ExternalLink } from 'lucide-react';
+import { X, ShieldCheck, Scale, FileText, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-react';
 import { useEscapeKey } from '../lib/useEscapeKey';
 
 interface LegalModalProps {
@@ -9,66 +9,80 @@ interface LegalModalProps {
   onClose: () => void;
 }
 
+const GRADING_ROWS = [
+  { range: '85 - 100', gp: '4.0', grade: 'A+', status: 'Outstanding', color: 'text-emerald-700' },
+  { range: '80 - 84', gp: '3.8', grade: 'A-', status: 'Excellent', color: 'text-emerald-600' },
+  { range: '75 - 79', gp: '3.4', grade: 'B+', status: 'Very Good', color: 'text-blue-700' },
+  { range: '71 - 74', gp: '3.0', grade: 'B', status: 'Good', color: 'text-blue-600' },
+  { range: '68 - 70', gp: '2.8', grade: 'B-', status: 'Above Average', color: 'text-gray-700' },
+  { range: '64 - 67', gp: '2.4', grade: 'C+', status: 'Average', color: 'text-gray-700' },
+  { range: '61 - 63', gp: '2.0', grade: 'C', status: 'Satisfactory', color: 'text-gray-700' },
+  { range: '57 - 60', gp: '1.8', grade: 'D+', status: 'Pass', color: 'text-amber-700' },
+  { range: '50 - 56', gp: '1.0 - 1.4', grade: 'D', status: 'Pass (Minimum)', color: 'text-amber-700' },
+  { range: '< 50', gp: '0.0', grade: 'F', status: 'Fail', color: 'text-red-700' },
+];
+
 export const LegalModal = ({ isOpen, initialTab = 'terms', onClose }: LegalModalProps) => {
   const [activeTab, setActiveTab] = useState<'terms' | 'privacy' | 'grading'>(initialTab);
   useEscapeKey(isOpen, onClose);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab, isOpen]);
 
   if (!isOpen) return null;
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+      <div className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-6">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm"
         />
 
         {/* Modal Container */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          initial={{ opacity: 0, scale: 0.96, y: 16 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-          className="relative w-full max-w-4xl bg-surface/95 backdrop-blur-2xl border border-border/80 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.6)] overflow-hidden z-10 my-8 flex flex-col max-h-[85vh]"
+          exit={{ opacity: 0, scale: 0.96, y: 16 }}
+          transition={{ duration: 0.2 }}
+          className="relative w-full max-w-3xl bg-white border-2 border-black rounded-2xl shadow-[6px_6px_0px_0px_#000000] overflow-hidden z-10 flex flex-col max-h-[88vh]"
         >
-          {/* Header Banner */}
-          <div className="relative p-6 sm:p-8 bg-gradient-to-r from-brand-950/60 via-surfaceHighlight to-surface border-b border-border overflow-hidden shrink-0">
-            <div 
-              className="absolute inset-0 opacity-15 bg-cover bg-center pointer-events-none mix-blend-overlay"
-              style={{ backgroundImage: 'url(/images/campus_bg.jpg)' }}
-            />
-            <div className="flex items-center justify-between relative z-10">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500/20 to-accent-500/20 border border-brand-500/30 flex items-center justify-center text-brand-400 shadow-md">
-                  <Scale className="w-6 h-6" />
+          {/* Header */}
+          <div className="p-4 sm:p-6 bg-rose-50/70 border-b-2 border-black shrink-0">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#801618] border-2 border-black flex items-center justify-center text-white shadow-[2px_2px_0px_0px_#000] shrink-0">
+                  <Scale className="w-5 h-5" strokeWidth={2.5} />
                 </div>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-black text-textMain tracking-tight">
-                    Terms & Legal Documentation
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-black text-black tracking-tight leading-tight">
+                    Terms, Privacy & Grading
                   </h2>
-                  <p className="text-xs sm:text-sm text-textMuted font-medium mt-0.5">
-                    Department of Computer Science (UBIT) • University of Karachi
+                  <p className="text-[11px] sm:text-xs text-gray-600 font-semibold mt-0.5 truncate">
+                    DCS (UBIT) · University of Karachi · Unofficial Portal
                   </p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="w-9 h-9 rounded-xl bg-surfaceHighlight/80 hover:bg-red-500/20 text-textMuted hover:text-red-400 border border-border flex items-center justify-center transition-all"
+                aria-label="Close modal"
+                className="w-9 h-9 rounded-xl bg-white hover:bg-[#801618] hover:text-white text-black border-2 border-black shadow-[2px_2px_0px_0px_#000] flex items-center justify-center transition-all shrink-0"
               >
-                <X size={18} />
+                <X size={18} strokeWidth={2.5} />
               </button>
             </div>
 
-            {/* Navigation Tabs */}
-            <div className="flex items-center gap-2 mt-6 overflow-x-auto scrollbar-none pt-2 border-t border-border/40">
+            {/* Tabs */}
+            <div className="flex items-center gap-1.5 sm:gap-2 mt-4 overflow-x-auto scrollbar-none">
               {[
-                { id: 'terms', label: 'Terms of Service (TOC)', icon: FileText },
-                { id: 'privacy', label: 'Privacy & Legal Disclaimer', icon: ShieldCheck },
-                { id: 'grading', label: 'UBIT Grading Policy', icon: Info },
+                { id: 'terms', label: 'Terms of Service', icon: FileText },
+                { id: 'privacy', label: 'Privacy Policy', icon: ShieldCheck },
+                { id: 'grading', label: 'Grading Scale', icon: Scale },
               ].map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -76,13 +90,13 @@ export const LegalModal = ({ isOpen, initialTab = 'terms', onClose }: LegalModal
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as 'terms' | 'privacy' | 'grading')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black whitespace-nowrap border-2 border-black transition-all ${
                       isActive
-                        ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25 border border-brand-400/30'
-                        : 'bg-surface/60 text-textMuted hover:text-textMain hover:bg-surfaceHighlight border border-border/50'
+                        ? 'bg-[#801618] text-white shadow-[2px_2px_0px_0px_#000]'
+                        : 'bg-white text-gray-700 hover:text-black hover:bg-gray-100'
                     }`}
                   >
-                    <Icon size={14} />
+                    <Icon size={13} strokeWidth={2.5} />
                     {tab.label}
                   </button>
                 );
@@ -90,124 +104,113 @@ export const LegalModal = ({ isOpen, initialTab = 'terms', onClose }: LegalModal
             </div>
           </div>
 
-          {/* Content Area */}
-          <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-sm text-textMain/90 font-sans leading-relaxed">
+          {/* Scrollable Body */}
+          <div className="p-4 sm:p-6 overflow-y-auto space-y-4 text-sm text-black leading-relaxed flex-1">
             {activeTab === 'terms' && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-                <div className="p-4 bg-brand-500/10 border border-brand-500/20 rounded-2xl flex items-start gap-3">
-                  <Info className="text-brand-400 shrink-0 mt-0.5" size={18} />
-                  <p className="text-xs text-brand-300 font-medium">
-                    By accessing or using the UBIT GPA Calculator & Results Portal, you agree to comply with and be bound by these Terms of Service.
+              <div className="space-y-4">
+                <div className="p-3.5 bg-amber-50 border-2 border-black rounded-xl flex items-start gap-2.5">
+                  <AlertCircle className="text-amber-700 shrink-0 mt-0.5" size={17} />
+                  <p className="text-xs font-bold text-black">
+                    Unofficial student-built tool for BSCS Batch 2024–28. Always confirm official records with the University of Karachi Examination Section.
                   </p>
                 </div>
 
-                <div className="space-y-4">
-                  <h3 className="text-base font-bold text-textMain flex items-center gap-2">
-                    <Check className="text-emerald-400" size={16} /> 1. Educational Estimation Purpose
-                  </h3>
-                  <p className="text-textMuted text-xs sm:text-sm pl-6">
-                    This software tool is provided solely for educational, planning, and self-assessment purposes for students of the Department of Computer Science (UBIT), University of Karachi. While every effort is made to maintain complete accuracy with the official UOK semester grading regulations, calculated values serve as estimates and do not replace official transcript documents issued by the Semester Examination Section.
-                  </p>
-
-                  <h3 className="text-base font-bold text-textMain flex items-center gap-2">
-                    <Check className="text-emerald-400" size={16} /> 2. Community & Leaderboard Integrity
-                  </h3>
-                  <p className="text-textMuted text-xs sm:text-sm pl-6">
-                    When submitting entries to the public Leaderboard or interacting with student profiles:
-                  </p>
-                  <ul className="list-disc pl-10 space-y-1 text-xs sm:text-sm text-textMuted">
-                    <li>You must provide accurate, non-misleading information.</li>
-                    <li>Submissions containing offensive language, hate speech, or malicious text will be automatically removed.</li>
-                    <li>Impersonation of faculty members or fellow students is strictly prohibited.</li>
-                  </ul>
-
-                  <h3 className="text-base font-bold text-textMain flex items-center gap-2">
-                    <Check className="text-emerald-400" size={16} /> 3. Data & Local Storage Usage
-                  </h3>
-                  <p className="text-textMuted text-xs sm:text-sm pl-6">
-                    The app utilizes your browser's Local Storage to save course grade inputs offline for convenience. Authentication and profile synchronization (when opted-in) are handled securely via Supabase infrastructure.
-                  </p>
+                <div className="space-y-3 text-xs sm:text-sm text-gray-700">
+                  <div>
+                    <h3 className="font-black text-black flex items-center gap-1.5 mb-1">
+                      <CheckCircle2 className="text-emerald-700 shrink-0" size={15} />
+                      1. Educational Estimation Only
+                    </h3>
+                    <p className="pl-5">GPAs, CGPAs, and generated PDF transcripts are estimates based on entered or published marks and do not replace official university transcripts.</p>
+                  </div>
+                  <div>
+                    <h3 className="font-black text-black flex items-center gap-1.5 mb-1">
+                      <CheckCircle2 className="text-emerald-700 shrink-0" size={15} />
+                      2. Accounts & Honest Use
+                    </h3>
+                    <p className="pl-5">Claim only your own seat number. Edits are logged in an admin-only audit log to prevent tampering. Spam, impersonation, or offensive leaderboard entries are removed.</p>
+                  </div>
+                  <div>
+                    <h3 className="font-black text-black flex items-center gap-1.5 mb-1">
+                      <CheckCircle2 className="text-emerald-700 shrink-0" size={15} />
+                      3. Browser Storage & Privacy
+                    </h3>
+                    <p className="pl-5">Calculator drafts stay in your browser’s Local Storage. Signed-in students can hide marks anytime from Profile.</p>
+                  </div>
                 </div>
-              </motion.div>
+              </div>
             )}
 
             {activeTab === 'privacy' && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-                <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex items-start gap-3">
-                  <AlertCircle className="text-amber-400 shrink-0 mt-0.5" size={18} />
-                  <p className="text-xs text-amber-300 font-medium">
-                    Disclaimer: This is an open-source, student-led project. It is not officially operated, owned, or endorsed by the administrative body of the University of Karachi.
+              <div className="space-y-4">
+                <div className="p-3.5 bg-amber-50 border-2 border-black rounded-xl flex items-start gap-2.5">
+                  <AlertCircle className="text-amber-700 shrink-0 mt-0.5" size={17} />
+                  <p className="text-xs font-bold text-black">
+                    Not officially operated, owned, or endorsed by the University of Karachi.
                   </p>
                 </div>
 
-                <div className="space-y-4">
-                  <h3 className="text-base font-bold text-textMain">Non-Affiliation & Copyright Notice</h3>
-                  <p className="text-textMuted text-xs sm:text-sm">
-                    All trademarks, department names, logo representations, and course titles ("Department of Computer Science", "UBIT", "University of Karachi") belong to their respective institution owners. The source code of this tool is published under open-source software terms.
-                  </p>
-
-                  <h3 className="text-base font-bold text-textMain">Information Collection & Seat Number Lookups</h3>
-                  <p className="text-textMuted text-xs sm:text-sm">
-                    The Results Portal allows students to verify publicly announced department exam scores using seat numbers (e.g. B23101001). We do not sell, rent, or trade student details to third parties. Authentication state and session keys are secured using industry-standard TLS encryption.
-                  </p>
-
-                  <div className="pt-2">
-                    <a
-                      href="https://github.com/Asad101001/ubit-gpa-calculator"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-xs font-bold text-brand-400 hover:text-brand-300 bg-brand-500/10 border border-brand-500/20 px-3.5 py-2 rounded-xl transition-colors"
-                    >
-                      <ExternalLink size={14} /> View Open Source Repository on GitHub
-                    </a>
+                <div className="space-y-3 text-xs sm:text-sm text-gray-700">
+                  <div>
+                    <h3 className="font-black text-black mb-1">Hidden Marks Protection</h3>
+                    <p>When set to Private, <code>/api/results</code> strips your marks to <code>null</code> server-side before public responses are sent. Emails and IP addresses are never exposed publicly.</p>
+                  </div>
+                  <div>
+                    <h3 className="font-black text-black mb-1">Local Transcript Generation</h3>
+                    <p>PDF transcripts are rendered entirely in your browser and never require uploading your calculator draft.</p>
                   </div>
                 </div>
-              </motion.div>
+
+                <a
+                  href="https://github.com/Asad101001/ubit-gpa-calculator"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-xs font-black text-black bg-white hover:bg-gray-100 border-2 border-black px-3.5 py-2 rounded-xl shadow-[2px_2px_0px_0px_#000] transition-all"
+                >
+                  <ExternalLink size={14} /> View Source on GitHub
+                </a>
+              </div>
             )}
 
             {activeTab === 'grading' && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-                <h3 className="text-base font-bold text-textMain">Official UBIT Semester Grading Formula</h3>
-                <p className="text-textMuted text-xs sm:text-sm">
-                  GPA (Grade Point Average) is calculated by multiplying the credit hours of each course by the Grade Point earned, summing them up, and dividing by total credit hours attempted.
+              <div className="space-y-3">
+                <p className="text-xs sm:text-sm text-gray-700">
+                  GPA = Sum of (Course Credits × Grade Point) ÷ Total Credits Attempted. Note: 50–52 = 1.0, 53 = 1.1, 54 = 1.2, 55 = 1.3, 56 = 1.4.
                 </p>
 
-                {/* Table */}
-                <div className="overflow-x-auto rounded-2xl border border-border/60 bg-surface/40">
+                <div className="overflow-x-auto rounded-xl border-2 border-black">
                   <table className="w-full text-left text-xs sm:text-sm">
-                    <thead className="bg-surfaceHighlight text-textMain font-bold border-b border-border/60">
+                    <thead className="bg-gray-100 text-black font-black border-b-2 border-black">
                       <tr>
-                        <th className="py-3 px-4">Marks Range</th>
-                        <th className="py-3 px-4">Grade Point (GP)</th>
-                        <th className="py-3 px-4">Letter Grade</th>
-                        <th className="py-3 px-4">Status</th>
+                        <th className="py-2 px-3">Marks</th>
+                        <th className="py-2 px-3">GP</th>
+                        <th className="py-2 px-3">Grade</th>
+                        <th className="py-2 px-3">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border/40 text-textMuted font-mono">
-                      <tr className="hover:bg-surfaceHighlight/30"><td className="py-2.5 px-4 font-bold text-emerald-400">85 - 100</td><td className="py-2.5 px-4 font-bold text-textMain">4.0</td><td className="py-2.5 px-4">A+ / A</td><td className="py-2.5 px-4 text-emerald-400">Outstanding</td></tr>
-                      <tr className="hover:bg-surfaceHighlight/30"><td className="py-2.5 px-4 text-emerald-400">80 - 84</td><td className="py-2.5 px-4 font-bold text-textMain">3.8</td><td className="py-2.5 px-4">A-</td><td className="py-2.5 px-4 text-emerald-400">Excellent</td></tr>
-                      <tr className="hover:bg-surfaceHighlight/30"><td className="py-2.5 px-4 text-brand-400">75 - 79</td><td className="py-2.5 px-4 font-bold text-textMain">3.4</td><td className="py-2.5 px-4">B+</td><td className="py-2.5 px-4 text-brand-400">Very Good</td></tr>
-                      <tr className="hover:bg-surfaceHighlight/30"><td className="py-2.5 px-4 text-brand-400">71 - 74</td><td className="py-2.5 px-4 font-bold text-textMain">3.0</td><td className="py-2.5 px-4">B</td><td className="py-2.5 px-4 text-brand-400">Good</td></tr>
-                      <tr className="hover:bg-surfaceHighlight/30"><td className="py-2.5 px-4">68 - 70</td><td className="py-2.5 px-4 font-bold text-textMain">2.8</td><td className="py-2.5 px-4">B-</td><td className="py-2.5 px-4">Above Average</td></tr>
-                      <tr className="hover:bg-surfaceHighlight/30"><td className="py-2.5 px-4">64 - 67</td><td className="py-2.5 px-4 font-bold text-textMain">2.4</td><td className="py-2.5 px-4">C+</td><td className="py-2.5 px-4">Average</td></tr>
-                      <tr className="hover:bg-surfaceHighlight/30"><td className="py-2.5 px-4">61 - 63</td><td className="py-2.5 px-4 font-bold text-textMain">2.0</td><td className="py-2.5 px-4">C</td><td className="py-2.5 px-4">Satisfactory</td></tr>
-                      <tr className="hover:bg-surfaceHighlight/30"><td className="py-2.5 px-4">57 - 60</td><td className="py-2.5 px-4 font-bold text-textMain">1.8</td><td className="py-2.5 px-4">C-</td><td className="py-2.5 px-4 text-orange-500">Below Average</td></tr>
-                      <tr className="hover:bg-surfaceHighlight/30"><td className="py-2.5 px-4">50 - 56</td><td className="py-2.5 px-4 font-bold text-textMain">1.0 - 1.4</td><td className="py-2.5 px-4">D+, D</td><td className="py-2.5 px-4 text-orange-500">Pass (Minimum)</td></tr>
-                      <tr className="hover:bg-surfaceHighlight/30"><td className="py-2.5 px-4 text-red-400">&lt; 50</td><td className="py-2.5 px-4 font-bold text-red-400">0.0</td><td className="py-2.5 px-4 text-red-400">F</td><td className="py-2.5 px-4 text-red-400">Fail</td></tr>
+                    <tbody className="divide-y divide-black/10 font-mono">
+                      {GRADING_ROWS.map((row) => (
+                        <tr key={row.range} className="hover:bg-gray-50">
+                          <td className={`py-2 px-3 font-bold ${row.color}`}>{row.range}</td>
+                          <td className="py-2 px-3 font-black text-black">{row.gp}</td>
+                          <td className="py-2 px-3 font-bold text-black">{row.grade}</td>
+                          <td className={`py-2 px-3 font-sans font-bold ${row.color}`}>{row.status}</td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
-              </motion.div>
+              </div>
             )}
           </div>
 
           {/* Footer Action */}
-          <div className="p-4 sm:p-6 bg-surfaceHighlight/50 border-t border-border flex justify-end shrink-0">
+          <div className="p-3.5 sm:p-5 bg-gray-50 border-t-2 border-black flex justify-end shrink-0">
             <button
               onClick={onClose}
-              className="px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-md active:scale-95"
+              className="px-5 py-2 bg-[#801618] hover:bg-[#9b1b1e] text-white font-black text-xs sm:text-sm rounded-xl border-2 border-black shadow-[2.5px_2.5px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all"
             >
-              I Understand & Agree
+              I Understand & Close
             </button>
           </div>
         </motion.div>
