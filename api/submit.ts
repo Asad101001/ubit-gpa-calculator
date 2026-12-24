@@ -89,6 +89,7 @@ function computeGpaFromRow(row: Record<string, any>) {
     gpa1: semGpas[1],
     gpa2: semGpas[2],
     gpa3: semGpas[3],
+    gpa4: semGpas[4],
   };
 }
 
@@ -227,6 +228,7 @@ export default async function handler(req: Request) {
       gpa1: computed.gpa1,
       gpa2: computed.gpa2,
       gpa3: computed.gpa3,
+      gpa4: computed.gpa4,
     };
 
     const res = await fetch(`${supabaseUrl}/rest/v1/leaderboard?on_conflict=seat_no`, {

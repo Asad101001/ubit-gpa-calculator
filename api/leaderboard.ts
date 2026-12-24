@@ -2,7 +2,7 @@ export const config = {
   runtime: 'edge',
 };
 
-const PUBLIC_LEADERBOARD_COLUMNS = 'id,name,cgpa,gpa1,gpa2,gpa3,seat_no,created_at';
+const PUBLIC_LEADERBOARD_COLUMNS = 'id,name,cgpa,gpa1,gpa2,gpa3,gpa4,seat_no,created_at';
 
 export default async function handler(req: Request) {
   if (req.method === 'OPTIONS') {

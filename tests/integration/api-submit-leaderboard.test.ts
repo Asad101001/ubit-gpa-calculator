@@ -108,6 +108,7 @@ describe('Edge Serverless Handler: /api/submit', () => {
       gpa1: 3.91,
       gpa2: null,
       gpa3: null,
+      gpa4: null,
     });
     expect(capturedPayload).not.toHaveProperty('ip_address');
   });

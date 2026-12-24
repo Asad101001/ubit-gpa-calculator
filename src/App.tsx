@@ -228,7 +228,7 @@ function App() {
     return { gpa: totalCredits > 0 ? totalQP / totalCredits : 0, totalQP, totalCredits, highest, lowest };
   };
 
-  const { gpa1, gpa2, gpa3, cgpa, bestCourse, worstCourse } = useMemo(() => {
+  const { gpa1, gpa2, gpa3, gpa4, cgpa, bestCourse, worstCourse } = useMemo(() => {
     const s1Calc = calculateGPA(SEM1_COURSES, sem1Grades);
     const s2Calc = calculateGPA(SEM2_COURSES, sem2Grades);
     const s3Calc = calculateGPA(SEM3_COURSES, sem3Grades);
@@ -347,6 +347,7 @@ function App() {
         gpa1: Number(gpa1),
         gpa2: Number(gpa2),
         gpa3: Number(gpa3),
+        gpa4: Number(gpa4),
         // Attach seat_no when authenticated — enables per-student deduplication
         // instead of per-IP which was unreliable on campus WiFi
         seat_no: profile?.seat_no ?? null,

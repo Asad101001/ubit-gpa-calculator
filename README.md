@@ -26,7 +26,7 @@
 Built with a bold **"Neo-Brutalist"** design system (striking high-contrast yellow `#FFD700`, crisp black borders, and tactile drop-shadows), this platform empowers DCS UBIT BSCS (Batch 2024–28) students to calculate semester GPAs, track cumulative CGPAs, explore the official class roster, simulate future targets, and maintain complete control over their grade privacy.
 
 ## ✨ Core Features
-- 📋 **Live Results Portal**: Browse, search, and inspect the official batch results across Semesters 1, 2, and 3 with instant filtering by seat number, student name, or course.
+- 📋 **Live Results Portal**: Browse, search, and inspect the unofficial batch results across Semesters 1–4 with instant filtering by seat number, student name, or course.
 - 🔒 **Student Privacy Controls**: Students can toggle their marks visibility in their profile. When set to Private, all subject marks are strictly masked as `🔒 Hidden` on the public directory while retaining their name in the batch roster.
 - 🧮 **Official Grading Precision**: Exact implementation of the University of Karachi 4.0 grading formula with zero rounding errors, handling partial semesters and unannounced marks gracefully.
 - 🎯 **Target CGPA Advisor**: Smart simulator that analyzes past semester GPAs and calculates the exact required semester performance to hit graduation goals.
