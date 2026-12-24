@@ -46,7 +46,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
         variants={containerVariants}
         initial="hidden"
         animate="show"
-        className="space-y-8 sm:space-y-12 pb-8"
+        className="space-y-6 sm:space-y-12 pb-8"
       >
         {/* ── 1. HERO SECTION (Unblocked initial paint for instant LCP) ── */}
         <section className="relative">
@@ -75,28 +75,30 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                   Unofficial BSCS Batch 2024–28 portal for Semesters 1–4 results, GPA calculation, target planning, and PDF transcripts.
                 </p>
 
-                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-2 sm:flex sm:flex-row flex-wrap items-stretch sm:items-center gap-2 sm:gap-3">
                   <button
                     onClick={() => navigateTo('calculator')}
-                    className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-[#801618] hover:bg-[#9b1b1e] text-white rounded-xl border-2 border-black font-black text-xs sm:text-sm shadow-[3px_3px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all w-full sm:w-auto"
+                    className="flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 bg-[#801618] hover:bg-[#9b1b1e] text-white rounded-lg sm:rounded-xl border-2 border-black font-black text-xs sm:text-sm shadow-[2.5px_2.5px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all"
                   >
-                    <Calculator size={16} strokeWidth={2.5} />
-                    <span>Launch GPA Calculator</span>
+                    <Calculator size={15} strokeWidth={2.5} />
+                    <span className="sm:hidden">Calculator</span>
+                    <span className="hidden sm:inline">Launch GPA Calculator</span>
                   </button>
 
                   <button
                     onClick={() => navigateTo('results')}
-                    className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-white hover:bg-gray-100 text-black rounded-xl border-2 border-black font-black text-xs sm:text-sm shadow-[3px_3px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all w-full sm:w-auto"
+                    className="flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 bg-white hover:bg-gray-100 text-black rounded-lg sm:rounded-xl border-2 border-black font-black text-xs sm:text-sm shadow-[2.5px_2.5px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all"
                   >
-                    <Table size={16} strokeWidth={2.5} />
-                    <span>Explore Class Results</span>
+                    <Table size={15} strokeWidth={2.5} />
+                    <span className="sm:hidden">Results</span>
+                    <span className="hidden sm:inline">Explore Class Results</span>
                   </button>
 
                   <button
                     onClick={() => setIsMarksheetsModalOpen(true)}
-                    className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-amber-400 hover:bg-amber-300 text-black rounded-xl border-2 border-black font-black text-xs sm:text-sm shadow-[3px_3px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all w-full sm:w-auto"
+                    className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2 sm:py-3 bg-amber-400 hover:bg-amber-300 text-black rounded-lg sm:rounded-xl border-2 border-black font-black text-xs sm:text-sm shadow-[2.5px_2.5px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all"
                   >
-                    <FileText size={16} strokeWidth={2.5} />
+                    <FileText size={15} strokeWidth={2.5} />
                     <span>Marksheets Archive</span>
                   </button>
                 </div>
@@ -114,7 +116,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {[
               {
                 id: 'calc',
@@ -164,28 +166,28 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                 <div
                   key={card.id}
                   onClick={card.action}
-                  className="group p-4 sm:p-5 rounded-2xl bg-surface border border-black/15 sm:border-2 sm:border-black shadow-sm sm:shadow-[4px_4px_0px_0px_#000] sm:hover:shadow-[2px_2px_0px_0px_#000] sm:hover:translate-x-0.5 sm:hover:translate-y-0.5 transition-all cursor-pointer flex flex-col justify-between"
+                  className="group p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-surface border-2 border-black shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000] hover:shadow-[1.5px_1.5px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="p-2.5 rounded-xl bg-[#801618] border-2 border-black text-white group-hover:scale-110 transition-transform shadow-[1.5px_1.5px_0px_0px_#000]">
-                        <IconComp size={18} strokeWidth={2.5} />
+                    <div className="flex items-center justify-between gap-1 mb-2.5 sm:mb-3">
+                      <div className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-[#801618] border-2 border-black text-white group-hover:scale-105 transition-transform shadow-[1.5px_1.5px_0px_0px_#000]">
+                        <IconComp size={16} className="sm:w-[18px] sm:h-[18px]" strokeWidth={2.5} />
                       </div>
-                      <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-gray-100 border border-black text-black">
+                      <span className="hidden sm:inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-gray-100 border border-black text-black">
                         {card.badge}
                       </span>
                     </div>
-                    <h4 className="text-base font-black text-textMain group-hover:text-[#801618] transition-colors">
+                    <h4 className="text-sm sm:text-base font-black text-textMain group-hover:text-[#801618] transition-colors leading-tight">
                       {card.title}
                     </h4>
-                    <p className="text-xs text-textMuted font-medium mt-1.5 leading-relaxed">
+                    <p className="hidden sm:block text-xs text-textMuted font-medium mt-1.5 leading-relaxed">
                       {card.desc}
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t-2 border-black/10 flex items-center justify-between text-xs font-black text-black">
-                    <span>{card.btnText}</span>
-                    <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
+                  <div className="mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t-2 border-black/15 flex items-center justify-between text-[11px] sm:text-xs font-black text-black">
+                    <span className="truncate">{card.btnText}</span>
+                    <ArrowRight size={13} className="shrink-0 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
               );

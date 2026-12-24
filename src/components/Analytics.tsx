@@ -110,7 +110,7 @@ export const Analytics = ({
                   generateTranscriptPDF(studentObj);
                 }}
                 disabled={!hasAnyMark}
-                className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 font-black text-xs rounded-xl border border-black/20 sm:border-2 sm:border-black transition-all shadow-sm sm:shadow-[2px_2px_0px_0px_#000] active:scale-95 w-full sm:w-auto ${
+                className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 font-black text-xs rounded-xl border-2 border-black transition-all shadow-[2.5px_2.5px_0px_0px_#000] active:scale-95 w-full sm:w-auto ${
                   !hasAnyMark
                     ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60 shadow-none'
                     : 'bg-white hover:bg-[#801618] hover:text-white text-black'

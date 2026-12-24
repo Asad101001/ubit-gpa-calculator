@@ -121,41 +121,24 @@
     border-color: #000000 !important;
   }
 
-  /* Calm, breathable surfaces on mobile (eliminates stacked harsh outlines) */
+  /* Crisp Neo-Brutalist mobile scaling (keeps bold black borders & hard shadows, trimmed for smaller screens) */
   @media (max-width: 640px) {
     .glass-card {
-      border: 1px solid rgba(0, 0, 0, 0.14) !important;
-      border-radius: 14px !important;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+      border: 2px solid #000000 !important;
+      border-radius: 10px !important;
+      box-shadow: 3px 3px 0px 0px #000000, 5px 5px 0px 0px #801618 !important;
     }
 
     .glass {
-      border: 1px solid rgba(0, 0, 0, 0.12) !important;
-      border-radius: 14px !important;
-      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04) !important;
+      border: 2px solid #000000 !important;
+      border-radius: 10px !important;
+      box-shadow: 2.5px 2.5px 0px 0px #000000 !important;
     }
 
     .glass-input {
-      border: 1px solid rgba(0, 0, 0, 0.22) !important;
-      border-radius: 10px !important;
-      box-shadow: none !important;
-    }
-
-    /* Soften raw Tailwind double-borders & hard offset shadows on small screens */
-    main [class*="shadow-["] {
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
-    }
-    header [class*="shadow-["] {
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
-    }
-    main .border-2.border-black,
-    main [class*="border-2"][class*="border-black"] {
-      border-width: 1px !important;
-      border-color: rgba(0, 0, 0, 0.14) !important;
-    }
-    header .border-2.border-black {
-      border-width: 1px !important;
-      border-color: rgba(0, 0, 0, 0.18) !important;
+      border: 2px solid #000000 !important;
+      border-radius: 8px !important;
+      box-shadow: 1.5px 1.5px 0px 0px #000000 !important;
     }
   }
 

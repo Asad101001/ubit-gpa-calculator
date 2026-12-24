@@ -12,10 +12,10 @@ export const Footer = ({ navigateTo }: { navigateTo?: (view: ViewType) => void }
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 space-y-8 sm:space-y-12">
         
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-12">
           
           {/* Col 1: About UBIT & Department */}
-          <div className="space-y-3.5">
+          <div className="col-span-2 lg:col-span-1 space-y-3">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-lg overflow-hidden border-2 border-black shadow-[2px_2px_0px_0px_#000] flex-shrink-0">
                 <img src="/images/ubit_logo.webp" alt="UBIT Logo" width="36" height="36" className="w-full h-full object-cover" />
@@ -152,7 +152,7 @@ export const Footer = ({ navigateTo }: { navigateTo?: (view: ViewType) => void }
           </div>
 
           {/* Col 4: AI & Developer Credits */}
-          <div className="space-y-3">
+          <div className="col-span-2 lg:col-span-1 space-y-3">
             <h4 className="text-xs font-black text-black uppercase tracking-wider flex items-center gap-1.5 pb-1 border-b-2 border-black/10">
               <Code size={13} className="text-[#801618]" />
               Engineering

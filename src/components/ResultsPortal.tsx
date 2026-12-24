@@ -89,83 +89,74 @@ const StudentCard = ({ student, index, meta, view, courses, onOpen, onEdit }: Ca
           onOpen();
         }
       }}
-      className={`rounded-2xl border border-black/15 sm:border-2 sm:border-black p-3.5 sm:p-4 cursor-pointer min-w-0 shadow-sm sm:shadow-[3px_3px_0px_0px_#000] transition-transform sm:hover:-translate-y-0.5 active:scale-[0.99] focus-visible:outline-none ${
+      className={`rounded-xl border-2 border-black px-3 py-2.5 sm:p-3.5 cursor-pointer min-w-0 shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_0px_#000] transition-all focus-visible:outline-none ${
         isOwner ? 'bg-amber-50 border-l-[6px] border-l-[#801618]' : 'bg-white'
       }`}
     >
-      <div className="flex flex-wrap items-center gap-1.5 mb-2">
-        <span className="font-mono text-[10px] font-bold text-gray-400">#{index + 1}</span>
-        <span className="px-2 py-0.5 rounded-md bg-gray-100 border border-black font-mono font-black text-xs text-black break-all">
-          {student['Seat No']}
-        </span>
-        {isOwner && <OwnerTag />}
-        {isHidden && <HiddenTag label={isOwner ? 'Private' : 'Hidden'} />}
-        {isOwner && (
-          <button
-            onClick={e => {
-              e.stopPropagation();
-              onEdit();
-            }}
-            className="ml-auto p-1 px-2 rounded-lg bg-[#801618] text-white border border-black text-[10px] font-black inline-flex items-center gap-1 active:scale-95"
-            aria-label="Edit your marks"
-          >
-            <Pencil size={10} strokeWidth={2.5} />
-            <span>Edit</span>
-          </button>
-        )}
+      <div className="flex items-center justify-between gap-2 min-w-0">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="font-mono text-[10px] font-black text-gray-500">#{index + 1}</span>
+            <h3 className="font-black text-sm text-black leading-tight truncate">{student['Name']}</h3>
+            {isOwner && <OwnerTag />}
+            {isHidden && <HiddenTag label={isOwner ? 'Private' : 'Hidden'} />}
+          </div>
+          <p className="font-mono text-[11px] font-bold text-gray-600 mt-0.5">{student['Seat No']}</p>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {isOwner && (
+            <button
+              onClick={e => {
+                e.stopPropagation();
+                onEdit();
+              }}
+              className="p-1 px-2 rounded-md bg-[#801618] text-white border border-black text-[10px] font-black inline-flex items-center gap-1 active:scale-95"
+              aria-label="Edit your marks"
+            >
+              <Pencil size={10} strokeWidth={2.5} />
+              <span>Edit</span>
+            </button>
+          )}
+          {view.kind === 'subject' && canViewMarks ? (
+            <MarkBadge raw={student[view.course.id]} />
+          ) : (
+            <span className="text-[#801618] font-black text-sm leading-none" aria-hidden="true">→</span>
+          )}
+        </div>
       </div>
 
-      <h3 className="font-black text-sm sm:text-base text-black leading-snug mb-3 break-words">{student['Name']}</h3>
-
       {!canViewMarks ? (
-        <div className="p-3 bg-gray-50 border border-dashed border-gray-300 rounded-xl text-center text-xs font-semibold text-gray-500 flex items-center justify-center gap-2">
-          <Lock size={12} className="opacity-70 shrink-0" />
-          <span>Marks kept private by student</span>
+        <div className="mt-2 px-2.5 py-1.5 bg-gray-100 border border-dashed border-black/30 rounded-lg text-[11px] font-bold text-gray-600 flex items-center gap-1.5">
+          <Lock size={11} className="shrink-0" />
+          <span>Marks kept private</span>
         </div>
       ) : view.kind === 'sem' ? (
-        <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-1.5">
+        <div className="mt-2 grid grid-cols-3 gap-1">
           {courses.map(c => (
-            <div key={c.id} className="p-2 rounded-lg bg-gray-50 border border-black/15 flex items-center justify-between gap-2 min-w-0">
-              <div className="min-w-0">
-                <p className="font-mono font-bold text-gray-500 text-[10px] uppercase leading-none">{c.code}</p>
-                <p className="font-semibold text-gray-800 text-[11px] leading-tight mt-1 break-words">{c.name}</p>
-              </div>
-              <div className="shrink-0">
+            <div key={c.id} className="px-1.5 py-1 rounded-md bg-gray-50 border border-black/25 flex items-center justify-between gap-1 min-w-0">
+              <span className="font-mono font-bold text-gray-500 text-[9px] uppercase truncate">{c.code.replace('CS-', '')}</span>
+              <span className="shrink-0 text-xs font-black leading-none">
                 <MarkBadge raw={student[c.id]} compact />
-              </div>
+              </span>
             </div>
           ))}
         </div>
-      ) : view.kind === 'subject' ? (
-        <div className="p-3 bg-rose-50/60 border border-black/20 rounded-xl flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase text-gray-500 font-mono">{view.course.code}</p>
-            <p className="text-xs font-bold text-gray-800 leading-tight break-words">{view.course.name}</p>
-          </div>
-          <div className="shrink-0">
-            <MarkBadge raw={student[view.course.id]} />
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 min-[420px]:grid-cols-4 gap-2">
+      ) : view.kind === 'all' ? (
+        <div className="mt-2 grid grid-cols-4 gap-1">
           {progress.map(p => {
             const t = semTheme(p.sem);
             return (
-              <div key={p.sem} className={`p-2 rounded-xl border text-center min-w-0 ${t.chip}`}>
-                <span className="block text-[10px] font-black uppercase tracking-wider">Sem {p.sem}</span>
-                <span className="block font-mono font-black text-sm mt-0.5">
+              <div key={p.sem} className={`px-1 py-0.5 rounded-md border border-black/30 flex items-center justify-center gap-1 min-w-0 ${t.chip}`}>
+                <span className="text-[9px] font-black uppercase">S{p.sem}</span>
+                <span className="font-mono font-black text-[10px]">
                   {p.announced}/{p.total}
                 </span>
               </div>
             );
           })}
         </div>
-      )}
-
-      <div className="mt-3 pt-2 border-t border-black/10 flex items-center justify-between gap-2 text-[11px] font-bold text-gray-500">
-        <span>Tap for full breakdown</span>
-        <span className="text-[#801618] font-black shrink-0">View →</span>
-      </div>
+      ) : null}
     </div>
   );
 };

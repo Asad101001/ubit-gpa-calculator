@@ -217,7 +217,7 @@ export function generateTranscriptPDF(student: Record<string, any>): void {
   // A4 portrait dimensions: 210mm x 297mm
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const pageW = doc.internal.pageSize.getWidth();
-  const pageH = doc.internal.pageSize.getHeight();
+  // Keep A4 single-page vertical rhythm balanced
   const margin = 12;
   const contentW = pageW - margin * 2; // 186mm
 
@@ -232,13 +232,7 @@ export function generateTranscriptPDF(student: Record<string, any>): void {
   const BORDER: [number, number, number] = [214, 218, 224];
   const SURFACE: [number, number, number] = [247, 248, 250];
 
-  // Subtle diagonal watermark (behind tables)
-  doc.saveGraphicsState();
-  doc.setTextColor(240, 241, 244);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(54);
-  doc.text('UNOFFICIAL', pageW / 2, pageH / 2 + 12, { align: 'center', angle: 34 });
-  doc.restoreGraphicsState();
+  // Light print-friendly layout — clean UNOFFICIAL RECORD label lives in header + footer.
 
   // ── 1. HEADER BAND (Crisp top crimson & gold rules, light background) ───
   doc.setFillColor(...CRIMSON);
@@ -383,7 +377,7 @@ export function generateTranscriptPDF(student: Record<string, any>): void {
     const semTag = stats.hasAll ? 'Complete' : stats.hasAny ? 'In Progress' : 'Pending';
 
     // Semester header bar
-    const headerH = compact ? 5.2 : 6;
+    const headerH = compact ? 5.0 : 5.4;
     doc.setFillColor(...SURFACE);
     doc.rect(margin, y, contentW, headerH, 'F');
     doc.setDrawColor(...BORDER);
@@ -456,8 +450,8 @@ export function generateTranscriptPDF(student: Record<string, any>): void {
       tableWidth: contentW,
       theme: 'grid',
       styles: {
-        fontSize: compact ? 6.2 : 6.9,
-        cellPadding: compact ? 0.9 : 1.3,
+        fontSize: compact ? 6.0 : 6.6,
+        cellPadding: compact ? 0.72 : 1.0,
         font: 'helvetica',
         textColor: INK,
         lineColor: BORDER,
@@ -523,7 +517,7 @@ export function generateTranscriptPDF(student: Record<string, any>): void {
       },
     });
 
-    y = (doc as any).lastAutoTable.finalY + (compact ? 2.4 : 4);
+    y = (doc as any).lastAutoTable.finalY + (compact ? 1.8 : 2.8);
   });
 
   // ── 5. GRADING SCALE REFERENCE STRIP ────────────────────────────────────

@@ -249,7 +249,7 @@ export const StudentResultCard = ({
     }
   };
 
-  const btnBase = 'flex items-center justify-center gap-2 px-3 py-2.5 sm:py-3 border border-black/20 sm:border-2 sm:border-black font-black text-xs sm:text-sm rounded-xl shadow-sm sm:shadow-[3px_3px_0px_0px_#000] transition-all min-w-0';
+  const btnBase = 'flex items-center justify-center gap-2 px-3 py-2.5 sm:py-3 border-2 border-black font-black text-xs sm:text-sm rounded-xl shadow-[2.5px_2.5px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000] transition-all min-w-0';
 
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="space-y-4 min-w-0">
