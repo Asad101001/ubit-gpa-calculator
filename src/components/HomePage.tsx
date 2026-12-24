@@ -71,8 +71,8 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                 <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-none mb-2">
                   UBIT Academic Portal
                 </h1>
-                <p className="text-gray-300 text-xs sm:text-sm font-medium max-w-2xl mb-4 leading-relaxed">
-                  The centralized academic result platform and GPA calculator for BSCS Batch 2024–28. Instant GPA calculations, official single-page transcripts, target simulators, and batch ranking.
+                <p className="text-gray-200 text-xs sm:text-sm font-medium max-w-xl mb-4 leading-relaxed">
+                  Unofficial BSCS Batch 2024–28 portal for Semesters 1–4 results, GPA calculation, target planning, and PDF transcripts.
                 </p>
 
                 <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
@@ -97,7 +97,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                     className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-amber-400 hover:bg-amber-300 text-black rounded-xl border-2 border-black font-black text-xs sm:text-sm shadow-[3px_3px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all w-full sm:w-auto"
                   >
                     <FileText size={16} strokeWidth={2.5} />
-                    <span>Official Marksheets Archive</span>
+                    <span>Marksheets Archive</span>
                   </button>
                 </div>
               </div>

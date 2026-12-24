@@ -1,92 +1,22 @@
-# 🗄️ Database Architecture & Security Policies
+# Database Schema & Migrations
 
-The backend utilizes **Supabase (PostgreSQL 15)** with Row-Level Security (RLS) and relational constraints to guarantee zero data tampering.
+The database runs on Supabase (PostgreSQL) with strict Row-Level Security (RLS).
 
----
+## Tables
+- **`public.profiles`**: `id` (UUID PK -> `auth.users`), `email`, `full_name`, `seat_no` (UNIQUE FK -> `student_results.seat_no`), `is_admin`, `is_verified`, `show_results_publicly`, `created_at`, `updated_at`.
+- **`public.student_results`**: `seat_no` (PK/UNIQUE), `name`, `is_hidden`, `updated_at`, plus subject mark columns for Semesters 1–4 (`cs351`–`cs362`, `cs451`–`cs462`, default `'Results Unannounced'`).
+- **`public.leaderboard`**: `id` (UUID PK), `name`, `seat_no` (UNIQUE), `cgpa`, `gpa1`, `gpa2`, `gpa3`, `gpa4`, `created_at`. (`ip_address` column dropped.)
+- **`public.mark_audit_log`**: `id` (UUID PK), `actor_id`, `actor_email`, `is_admin_action`, `target_seat_no`, `changes` (JSONB), `created_at`.
 
-## 1. Relational Schema
+## Views
+- **`public.public_profile_visibility`**: Exposes only `seat_no` and `show_results_publicly` for non-sensitive visibility lookups (no emails or names).
 
-```mermaid
-erDiagram
-    auth_users {
-        uuid id PK "Supabase Auth UID"
-        string email
-    }
-    
-    profiles {
-        uuid id PK "References auth.users(id)"
-        string email "Unique user email"
-        string full_name "Student Name"
-        string seat_no UK "FK to student_results(seat_no)"
-        boolean is_admin "Administrative privilege flag"
-        boolean is_verified "Account verification status"
-        boolean show_results_publicly "Default true; false = private"
-        timestamp created_at
-    }
-    
-    student_results {
-        string seat_no PK "Format: B24110006XXX"
-        string name "Student Official Name"
-        int cs351 "Programming Fundamentals"
-        int cs353 "Intro to ICT"
-        int cs355 "Calculus & Analytical Geometry"
-        int cs357 "Applied Physics"
-        int cs359 "Functional English"
-        int cs361 "Ideology & Constitution of Pakistan"
-        int cs352 "Object Oriented Programming"
-        int cs354 "Digital Logic Design"
-        int cs356 "Multivariable Calculus"
-        int cs358 "Discrete Mathematics"
-        int cs360 "Communication Skills"
-        int cs362 "Islamic Studies / Ethics"
-        text cs451 "Data Structures & Applications"
-        text cs453 "Software Engineering Fundamentals"
-        text cs455 "Computer Organization & Assembly"
-        text cs457 "Multivariable Calculus"
-        text cs459 "Probability & Statistics"
-        text cs461 "Urdu"
-        text cs452 "Database Management Systems"
-        text cs454 "Computer Architecture"
-        text cs456 "Theory of Automata"
-        text cs458 "Software Project Management"
-        text cs460 "Data Communication & Networking"
-        text cs462 "Introduction to Management"
-        boolean is_hidden "Redaction flag"
-        timestamp updated_at
-    }
+## Triggers & Security Functions
+- **`public.is_admin()`**: `SECURITY DEFINER` helper checking `auth.uid()` against `profiles.is_admin = true`.
+- **`public.guard_profile()`** (`BEFORE INSERT OR UPDATE ON profiles`): Forces `is_admin = false` and `is_verified = false` on non-admin inserts, locks `is_admin`/`is_verified` on updates, and prevents overwriting an existing `seat_no`.
+- **`public.set_updated_at()`** (`BEFORE UPDATE ON profiles`): Automatically updates `profiles.updated_at = NOW()`.
 
-    auth_users ||--o| profiles : "creates"
-    student_results ||--o| profiles : "1:1 unique foreign key linkage"
-```
-
----
-
-## 2. Row-Level Security (RLS) Specifications
-
-### `profiles` Table
-| Policy Name | Action | Scope | Condition |
-|---|---|---|---|
-| `Public can view visibility settings` | `SELECT` | Public / Anon | `true` (Allows reading `seat_no` and `show_results_publicly` for directory masking) |
-| `Users can read own profile` | `SELECT` | Authenticated | `auth.uid() = id` |
-| `Admin can read all profiles` | `SELECT` | Authenticated | `is_admin()` |
-| `Users can update own profile` | `UPDATE` | Authenticated | `auth.uid() = id` |
-| `Admin can update all profiles` | `UPDATE` | Authenticated | `is_admin()` |
-
-### `student_results` Table
-| Policy Name | Action | Scope | Condition |
-|---|---|---|---|
-| `Allow public read-only access` | `SELECT` | Public / Anon | `true` |
-| `Auth can update own results` | `UPDATE` | Authenticated | `EXISTS (SELECT 1 FROM profiles WHERE profiles.id = auth.uid() AND (profiles.is_admin = true OR (profiles.is_verified = true AND profiles.seat_no = student_results.seat_no)))` |
-
----
-
-## 3. SQL Migrations Reference
-
-All executable migration scripts reside in [`supabase/`](file:///c:/Users/Asad/Desktop/ubit-gpa-calculator/supabase):
-
-1. **`supabase/schema.sql`**: Full baseline table schema, foreign keys, helper functions (`is_admin()`), and security policies.
-2. **`supabase/privacy-migration.sql`**: Ensures `is_hidden` column exists on `student_results`, applies the public visibility select policy on `profiles`, and syncs private accounts.
-3. **`supabase/migrate-sem3.sql`**: Adds columns `cs451` through `cs461` for Semester 3 courses.
-4. **`supabase/migrate-sem4.sql`**: Adds columns `cs452` through `cs462` for Semester 4 courses. Run this before saving any Semester 4 mark.
-
-Mark columns are `TEXT` with default `'Results Unannounced'`; the client parses them with `parseMark` in `src/lib/gpa.ts`.
+## Migration Files (Run Order)
+1. `supabase/schema.sql` — Base tables and Semester 1–4 columns.
+2. `supabase/security-hardening.sql` — `guard_profile()` trigger, locked RLS policies, `public_profile_visibility` view, and `mark_audit_log`.
+3. `supabase/admin-observability.sql` — `profiles.updated_at` column + auto-update trigger and admin-only audit log RLS.

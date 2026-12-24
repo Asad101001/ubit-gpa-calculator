@@ -21,6 +21,14 @@ export const ProfilePage = () => {
   const [editValue, setEditValue] = useState('');
   const [isSavingMark, setIsSavingMark] = useState(false);
   const [adminUsers, setAdminUsers] = useState<Profile[]>([]);
+  const [auditLogs, setAuditLogs] = useState<Array<{
+    id: string;
+    actor_email: string | null;
+    is_admin_action: boolean;
+    target_seat_no: string;
+    changes: Record<string, unknown>;
+    created_at: string;
+  }>>([]);
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
   const [adminSelectedUser, setAdminSelectedUser] = useState<Profile | null>(null);
   const [adminCustomSeatNo, setAdminCustomSeatNo] = useState('');
@@ -216,8 +224,14 @@ export const ProfilePage = () => {
     if (!isAdmin) return;
     setIsLoadingAdmin(true);
     try {
-      const { data, error } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
+      const { data, error } = await supabase.from('profiles').select('*').order('updated_at', { ascending: false, nullsFirst: false });
       if (!error && data) setAdminUsers(data as Profile[]);
+      const { data: logs } = await supabase
+        .from('mark_audit_log')
+        .select('id, actor_email, is_admin_action, target_seat_no, changes, created_at')
+        .order('created_at', { ascending: false })
+        .limit(25);
+      if (logs && Array.isArray(logs)) setAuditLogs(logs as any);
     } catch (e) { console.error(e); }
     setIsLoadingAdmin(false);
   };
@@ -229,6 +243,8 @@ export const ProfilePage = () => {
   };
 
   const adminToggleRole = async (userId: string, currentVal: boolean) => {
+    const actionLabel = currentVal ? 'REVOKE admin privileges from' : 'GRANT full ADMIN privileges to';
+    if (!confirm(`Confirm: ${actionLabel} this account? Admins can edit marks, view audit logs, and delete users.`)) return;
     const { error } = await supabase.from('profiles').update({ is_admin: !currentVal }).eq('id', userId);
     if (!error) { toast.success(`User is ${!currentVal ? 'now an admin' : 'no longer an admin'}.`); fetchAdminUsers(); }
     else toast.error('Failed to update role.');
@@ -643,7 +659,12 @@ export const ProfilePage = () => {
                             <div className="flex items-center gap-3 mt-0.5 flex-wrap">
                               <span className="text-[10px] text-textMuted font-mono">{u.email}</span>
                               {u.seat_no && <span className="text-[10px] text-textMuted font-mono font-bold">📋 {u.seat_no}</span>}
-                              <span className="text-[9px] text-textMuted">{new Date(u.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                              <span className="text-xs text-textMuted">Joined {new Date(u.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                              {u.updated_at && (
+                                <span className="text-xs text-textMuted font-medium">
+                                  Updated {new Date(u.updated_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                              )}
                             </div>
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
@@ -700,6 +721,33 @@ export const ProfilePage = () => {
                         </div>
                       ))}
                     </div>}
+
+                  {/* Guarded Mark Edit Audit Log (DB RLS enforced: is_admin() only) */}
+                  {isAdmin && (
+                    <div className="mt-5 pt-4 border-t border-black/15">
+                      <h4 className="text-xs font-black uppercase tracking-wider text-textMain mb-2">
+                        Recent Mark Edit Audit Log ({auditLogs.length})
+                      </h4>
+                      {auditLogs.length === 0 ? (
+                        <p className="text-xs text-textMuted">No mark edits logged yet.</p>
+                      ) : (
+                        <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                          {auditLogs.map(log => (
+                            <div key={log.id} className="p-2.5 bg-surfaceHighlight rounded-lg border border-black/10 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                              <div className="min-w-0">
+                                <span className="font-mono font-bold text-textMain">{log.target_seat_no}</span>
+                                <span className="text-textMuted"> · {log.is_admin_action ? 'Admin' : 'Owner'} ({log.actor_email || 'unknown'})</span>
+                                <div className="font-mono text-textMuted truncate">{JSON.stringify(log.changes)}</div>
+                              </div>
+                              <span className="text-textMuted shrink-0">
+                                {new Date(log.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </motion.div>
             )}

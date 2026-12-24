@@ -10,6 +10,7 @@ export interface Profile {
   is_verified: boolean;
   show_results_publicly: boolean;
   created_at: string;
+  updated_at?: string | null;
 }
 
 interface AuthState {

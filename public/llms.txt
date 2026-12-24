@@ -20,7 +20,7 @@ It is deployed on Vercel.
 
 ## Key Features
 
-- **GPA Calculator**: Calculates per-semester GPA for Semester 1, 2, and 3
+- **GPA Calculator**: Calculates per-semester GPA for Semesters 1–4 (with Semester 5 planning)
   using UBIT's 4.0 grading scale. Inputs are marks (0–100) per subject.
 - **CGPA Calculator**: Computes cumulative CGPA across all entered semesters
   using the formula: Total Quality Points ÷ Total Credit Hours.
