@@ -51,7 +51,7 @@ describe('Edge Serverless Handler: /api/update-marks', () => {
       }
       if (url.includes('/rest/v1/profiles')) {
         return Promise.resolve(new Response(JSON.stringify([
-          { id: 'user-123', seat_no: 'B24110006001', is_admin: false }
+          { id: 'user-123', seat_no: 'B24110006001', is_admin: false, is_verified: true }
         ]), { status: 200 }));
       }
       return Promise.resolve(new Response('Not found', { status: 404 }));
@@ -59,9 +59,9 @@ describe('Edge Serverless Handler: /api/update-marks', () => {
 
     const req = new Request('https://ubit-results-28.vercel.app/api/update-marks', {
       method: 'POST',
-      headers: { 
+      headers: {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer test-jwt-token'
+        'Authorization': 'Bearer test-jwt-token',
       },
       body: JSON.stringify({ seat_no: 'B24110006087', subject_id: 'cs351', marks: 85 }),
     });
@@ -72,6 +72,34 @@ describe('Edge Serverless Handler: /api/update-marks', () => {
     expect(json.error).toContain('You can only edit marks for your own seat number');
   });
 
+  it('should reject unverified owner with 403', async () => {
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+      if (url.includes('/auth/v1/user')) {
+        return Promise.resolve(new Response(JSON.stringify({ id: 'owner-id' }), { status: 200 }));
+      }
+      if (url.includes('/rest/v1/profiles')) {
+        return Promise.resolve(new Response(JSON.stringify([
+          { id: 'owner-id', seat_no: 'B24110006087', is_admin: false, is_verified: false }
+        ]), { status: 200 }));
+      }
+      return Promise.resolve(new Response('Not found', { status: 404 }));
+    });
+
+    const req = new Request('https://ubit-results-28.vercel.app/api/update-marks', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer owner-jwt-token',
+      },
+      body: JSON.stringify({ seat_no: 'B24110006087', subject_id: 'CS-351', marks: 90 }),
+    });
+
+    const res = await updateMarksHandler(req);
+    expect(res.status).toBe(403);
+    const json = await res.json();
+    expect(json.error).toContain('must be verified by an admin');
+  });
+
   it('should allow verified owner to update their own marks with 200', async () => {
     let patchedBody: any = null;
     globalThis.fetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
@@ -80,7 +108,7 @@ describe('Edge Serverless Handler: /api/update-marks', () => {
       }
       if (url.includes('/rest/v1/profiles')) {
         return Promise.resolve(new Response(JSON.stringify([
-          { id: 'owner-id', seat_no: 'B24110006087', is_admin: false }
+          { id: 'owner-id', seat_no: 'B24110006087', is_admin: false, is_verified: true }
         ]), { status: 200 }));
       }
       if (url.includes('/rest/v1/student_results')) {
@@ -92,9 +120,9 @@ describe('Edge Serverless Handler: /api/update-marks', () => {
 
     const req = new Request('https://ubit-results-28.vercel.app/api/update-marks', {
       method: 'POST',
-      headers: { 
+      headers: {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer owner-jwt-token'
+        'Authorization': 'Bearer owner-jwt-token',
       },
       body: JSON.stringify({ seat_no: 'b24110006087', subject_id: 'CS-351', marks: 90 }),
     });
@@ -116,7 +144,7 @@ describe('Edge Serverless Handler: /api/update-marks', () => {
       }
       if (url.includes('/rest/v1/profiles')) {
         return Promise.resolve(new Response(JSON.stringify([
-          { id: 'admin-id', seat_no: 'B24110006087', is_admin: true }
+          { id: 'admin-id', seat_no: 'B24110006087', is_admin: true, is_verified: true }
         ]), { status: 200 }));
       }
       if (url.includes('/rest/v1/student_results')) {
@@ -129,9 +157,9 @@ describe('Edge Serverless Handler: /api/update-marks', () => {
 
     const req = new Request('https://ubit-results-28.vercel.app/api/update-marks', {
       method: 'POST',
-      headers: { 
+      headers: {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer admin-jwt-token'
+        'Authorization': 'Bearer admin-jwt-token',
       },
       body: JSON.stringify({ seat_no: 'B24110006001', subject_id: 'cs451', marks: 95 }),
     });
@@ -150,7 +178,7 @@ describe('Edge Serverless Handler: /api/update-marks', () => {
       }
       if (url.includes('/rest/v1/profiles')) {
         return Promise.resolve(new Response(JSON.stringify([
-          { id: 'admin-id', seat_no: 'B24110006087', is_admin: true }
+          { id: 'admin-id', seat_no: 'B24110006087', is_admin: true, is_verified: true }
         ]), { status: 200 }));
       }
       if (url.includes('/rest/v1/student_results')) {
@@ -162,18 +190,18 @@ describe('Edge Serverless Handler: /api/update-marks', () => {
 
     const req = new Request('https://ubit-results-28.vercel.app/api/update-marks', {
       method: 'POST',
-      headers: { 
+      headers: {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer admin-jwt-token'
+        'Authorization': 'Bearer admin-jwt-token',
       },
-      body: JSON.stringify({ 
-        seat_no: 'B24110006001', 
+      body: JSON.stringify({
+        seat_no: 'B24110006001',
         marks_payload: {
           cs351: 85,
           cs353: 'Results Unannounced',
           cs451: null,
           cs453: 88,
-        }
+        },
       }),
     });
 

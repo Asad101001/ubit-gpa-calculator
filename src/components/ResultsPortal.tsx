@@ -274,24 +274,14 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
           localStorage.setItem('hidden_seats', JSON.stringify(Array.from(hidden)));
         }
 
-        try {
-          const { data: profiles } = await supabase.from('profiles').select('seat_no, show_results_publicly');
-          if (profiles && Array.isArray(profiles)) {
-            (profiles as { seat_no?: string; show_results_publicly?: boolean }[]).forEach(p => {
-              if (!p.seat_no) return;
-              const s = normalizeSeat(p.seat_no);
-              if (p.show_results_publicly === false) hidden.add(s);
-              else hidden.delete(s);
-            });
-            localStorage.setItem('hidden_seats', JSON.stringify(Array.from(hidden)));
-          }
-        } catch {
-          void 0;
-        }
-
         let json: unknown = null;
         try {
-          const res = await fetch('/api/results');
+          const headers: Record<string, string> = {};
+          const { data: { session } } = await supabase.auth.getSession();
+          if (session?.access_token) {
+            headers['Authorization'] = `Bearer ${session.access_token}`;
+          }
+          const res = await fetch('/api/results', { headers });
           if (res.ok) {
             const text = (await res.text()).trim();
             if (text.startsWith('[') || text.startsWith('{')) json = JSON.parse(text);
@@ -308,21 +298,6 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
           setData(mapRows(json as RawRow[], hidden, mySeat, myHidden));
           setIsLoading(false);
           return;
-        }
-
-        try {
-          const fb = await fetch('/fallback-results.json');
-          if (fb.ok) {
-            const fbJson = await fb.json();
-            if (Array.isArray(fbJson) && fbJson.length > 0) {
-              setHiddenSeatNos(hidden);
-              setData(mapRows(fbJson as RawRow[], hidden, mySeat, myHidden));
-              setIsLoading(false);
-              return;
-            }
-          }
-        } catch {
-          void 0;
         }
 
         setData([]);

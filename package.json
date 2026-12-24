@@ -2,7 +2,7 @@
   "name": "ubit-gpa-calculator-28",
   "private": true,
   "version": "1.2.0",
-  "description": "Official Academic Results Portal, CGPA Calculator, Target Simulator, and Class Leaderboard for BSCS Batch 2024–28 at UBIT, University of Karachi.",
+  "description": "Unofficial student-built Academic Results Portal, CGPA Calculator, Target Simulator, and Class Leaderboard for BSCS Batch 2024–28 at UBIT, University of Karachi.",
   "author": "Muhammad Asad Khan / DCS UBIT",
   "homepage": "https://ubit-results-28.vercel.app/",
   "repository": {

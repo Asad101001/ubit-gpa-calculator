@@ -30,7 +30,7 @@ export const Footer = ({ navigateTo }: { navigateTo?: (view: ViewType) => void }
             </div>
 
             <p className="text-xs text-gray-700 font-medium leading-relaxed">
-              Official academic results, transcript generator, target CGPA advisor, and analytics for BSCS Batch 2024–2028.
+              Unofficial student-built results portal, transcript generator, target CGPA advisor, and analytics for BSCS Batch 2024–2028.
             </p>
 
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#801618] border border-black text-[10px] font-black text-white shadow-[1px_1px_0px_0px_#000]">

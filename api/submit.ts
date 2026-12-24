@@ -2,8 +2,102 @@ export const config = {
   runtime: 'edge',
 };
 
+// Mirror of src/lib/utils.ts grading scale — server-side source of truth for leaderboard
+const getGradePoint = (marks: number): number => {
+  if (marks >= 85) return 4.0;
+  if (marks >= 80) return 3.8;
+  if (marks >= 75) return 3.4;
+  if (marks >= 71) return 3.0;
+  if (marks >= 68) return 2.8;
+  if (marks >= 64) return 2.4;
+  if (marks >= 61) return 2.0;
+  if (marks >= 57) return 1.8;
+  if (marks === 56) return 1.4;
+  if (marks === 55) return 1.3;
+  if (marks === 54) return 1.2;
+  if (marks === 53) return 1.1;
+  if (marks >= 50) return 1.0;
+  return 0.0;
+};
+
+const SEM_COURSES: Record<number, { id: string; credits: number }[]> = {
+  1: [
+    { id: 'cs351', credits: 4 },
+    { id: 'cs353', credits: 3 },
+    { id: 'cs355', credits: 3 },
+    { id: 'cs357', credits: 3 },
+    { id: 'cs359', credits: 3 },
+    { id: 'cs361', credits: 2 },
+  ],
+  2: [
+    { id: 'cs352', credits: 4 },
+    { id: 'cs354', credits: 3 },
+    { id: 'cs356', credits: 3 },
+    { id: 'cs358', credits: 3 },
+    { id: 'cs360', credits: 3 },
+    { id: 'cs362', credits: 2 },
+  ],
+  3: [
+    { id: 'cs451', credits: 4 },
+    { id: 'cs453', credits: 3 },
+    { id: 'cs455', credits: 3 },
+    { id: 'cs457', credits: 3 },
+    { id: 'cs459', credits: 3 },
+    { id: 'cs461', credits: 2 },
+  ],
+  4: [
+    { id: 'cs452', credits: 4 },
+    { id: 'cs454', credits: 3 },
+    { id: 'cs456', credits: 3 },
+    { id: 'cs458', credits: 3 },
+    { id: 'cs460', credits: 3 },
+    { id: 'cs462', credits: 2 },
+  ],
+};
+
+function parseMark(raw: unknown): number | null {
+  if (raw === null || raw === undefined || raw === '' || typeof raw === 'boolean') return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+}
+
+function computeGpaFromRow(row: Record<string, any>) {
+  const semGpas: Record<number, number | null> = {};
+  let totalQp = 0;
+  let totalCredits = 0;
+
+  for (const [semStr, courses] of Object.entries(SEM_COURSES)) {
+    const sem = Number(semStr);
+    let semQp = 0;
+    let semCredits = 0;
+
+    for (const c of courses) {
+      const m = parseMark(row[c.id]);
+      if (m !== null) {
+        semQp += getGradePoint(m) * c.credits;
+        semCredits += c.credits;
+      }
+    }
+
+    semGpas[sem] = semCredits > 0 ? Number((semQp / semCredits).toFixed(2)) : null;
+    totalQp += semQp;
+    totalCredits += semCredits;
+  }
+
+  return {
+    cgpa: totalCredits > 0 ? Number((totalQp / totalCredits).toFixed(3)) : null,
+    gpa1: semGpas[1],
+    gpa2: semGpas[2],
+    gpa3: semGpas[3],
+  };
+}
+
+const CORS_HEADERS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+};
+
 export default async function handler(req: Request) {
-  // CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
@@ -19,125 +113,127 @@ export default async function handler(req: Request) {
     return new Response('Method not allowed', { status: 405 });
   }
 
+  const supabaseUrl = (globalThis as any).process?.env?.VITE_SUPABASE_URL ?? '';
+  const supabaseKey = (globalThis as any).process?.env?.VITE_SUPABASE_ANON_KEY ?? '';
+  const serviceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY || supabaseKey;
+
   try {
+    // ── 1. Require authenticated session ────────────────────────────────────
+    const authHeader = req.headers.get('authorization');
+    if (!authHeader || !authHeader.toLowerCase().startsWith('bearer ')) {
+      return new Response(JSON.stringify({ error: 'Sign in with your account to submit to the leaderboard.' }), {
+        status: 401,
+        headers: CORS_HEADERS,
+      });
+    }
+
+    const token = authHeader.slice(7).trim();
+    const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${token}` },
+    });
+
+    if (!userRes.ok) {
+      return new Response(JSON.stringify({ error: 'Invalid or expired session.' }), {
+        status: 401,
+        headers: CORS_HEADERS,
+      });
+    }
+
+    const user = await userRes.json();
+
+    // ── 2. Validate display name ────────────────────────────────────────────
     const body = await req.json();
-    const { name, cgpa, gpa1, gpa2, gpa3, seat_no } = body;
+    const { name } = body || {};
 
-    // ── Server-side validation ──────────────────────────────────────────────
-
-    // Name: required, letters + spaces only, 2–50 chars
     if (!name || typeof name !== 'string') {
       return new Response(JSON.stringify({ error: 'Name is required' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+        headers: CORS_HEADERS,
       });
     }
     const cleanName = name.trim();
     if (cleanName.length < 2 || cleanName.length > 50) {
       return new Response(JSON.stringify({ error: 'Name must be 2–50 characters' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+        headers: CORS_HEADERS,
       });
     }
     if (!/^[a-zA-Z\s.\-']+$/.test(cleanName)) {
       return new Response(JSON.stringify({ error: 'Name can only contain letters, spaces, dots, hyphens' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+        headers: CORS_HEADERS,
       });
     }
 
-    // CGPA: must be a valid number in range (0.001, 4.000]
-    if (cgpa == null || typeof cgpa !== 'number') {
-      return new Response(JSON.stringify({ error: 'CGPA is required and must be a number' }), {
+    // ── 3. Verify linked seat number on the user's profile ──────────────────
+    const profileRes = await fetch(
+      `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=seat_no`,
+      { headers: { 'apikey': serviceKey, 'Authorization': `Bearer ${serviceKey}` } }
+    );
+
+    if (!profileRes.ok) {
+      return new Response(JSON.stringify({ error: 'Failed to load profile' }), {
+        status: 500,
+        headers: CORS_HEADERS,
+      });
+    }
+
+    const profiles = await profileRes.json();
+    const seatNo = profiles?.[0]?.seat_no
+      ? String(profiles[0].seat_no).toUpperCase().trim()
+      : null;
+
+    if (!seatNo) {
+      return new Response(JSON.stringify({ error: 'Link your seat number in your profile before submitting to the leaderboard.' }), {
+        status: 403,
+        headers: CORS_HEADERS,
+      });
+    }
+
+    // ── 4. Compute CGPA server-side from student_results (prevents spoofing) ─
+    const resultsRes = await fetch(
+      `${supabaseUrl}/rest/v1/student_results?seat_no=eq.${encodeURIComponent(seatNo)}&select=*`,
+      { headers: { 'apikey': serviceKey, 'Authorization': `Bearer ${serviceKey}` } }
+    );
+
+    if (!resultsRes.ok) {
+      return new Response(JSON.stringify({ error: 'Failed to verify results from database' }), {
+        status: 500,
+        headers: CORS_HEADERS,
+      });
+    }
+
+    const resultRows = await resultsRes.json();
+    if (!Array.isArray(resultRows) || resultRows.length === 0) {
+      return new Response(JSON.stringify({ error: 'No results record found for your seat number.' }), {
+        status: 404,
+        headers: CORS_HEADERS,
+      });
+    }
+
+    const computed = computeGpaFromRow(resultRows[0]);
+    if (computed.cgpa === null || computed.cgpa <= 0) {
+      return new Response(JSON.stringify({ error: 'No graded subjects available to compute CGPA.' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-      });
-    }
-    const cgpaNum = Number(cgpa);
-    if (isNaN(cgpaNum) || cgpaNum <= 0 || cgpaNum > 4.0) {
-      return new Response(JSON.stringify({ error: 'CGPA must be between 0.001 and 4.000' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+        headers: CORS_HEADERS,
       });
     }
 
-    // GPA1/GPA2/GPA3: optional but must be valid if present
-    const validateGpa = (val: any, fieldName: string) => {
-      if (val === null || val === undefined) return null;
-      const n = Number(val);
-      if (isNaN(n) || n < 0 || n > 4.0) {
-        throw new Error(`${fieldName} must be between 0 and 4.000`);
-      }
-      return n;
-    };
-
-    let g1: number | null = null, g2: number | null = null, g3: number | null = null;
-    try {
-      g1 = validateGpa(gpa1, 'GPA1');
-      g2 = validateGpa(gpa2, 'GPA2');
-      g3 = validateGpa(gpa3, 'GPA3');
-    } catch (e: any) {
-      return new Response(JSON.stringify({ error: e.message }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-      });
-    }
-
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '127.0.0.1';
-
-    const supabaseUrl = (globalThis as any).process?.env?.VITE_SUPABASE_URL ?? '';
-    const supabaseKey = (globalThis as any).process?.env?.VITE_SUPABASE_ANON_KEY ?? '';
-
-    const payload: Record<string, any> = {
+    // Never store ip_address in leaderboard; upsert strictly by seat_no
+    const payload = {
       name: cleanName,
-      cgpa: parseFloat(cgpaNum.toFixed(3)),
-      gpa1: g1 !== null ? parseFloat(g1.toFixed(2)) : null,
-      gpa2: g2 !== null ? parseFloat(g2.toFixed(2)) : null,
-      gpa3: g3 !== null ? parseFloat(g3.toFixed(2)) : null,
-      ip_address: ip,
+      seat_no: seatNo,
+      cgpa: computed.cgpa,
+      gpa1: computed.gpa1,
+      gpa2: computed.gpa2,
+      gpa3: computed.gpa3,
     };
 
-    // Determine upsert conflict key:
-    // - If seat_no is provided and the caller is authenticated, upsert by seat_no.
-    //   This gives each student exactly one leaderboard entry, regardless of IP or name.
-    // - If no seat_no (anonymous submission), upsert by name.
-    let conflictKey = 'name';
-    if (seat_no && typeof seat_no === 'string') {
-      const authHeader = req.headers.get('authorization');
-      if (authHeader) {
-        // Verify JWT and confirm the seat_no belongs to this user
-        const token = authHeader.replace('Bearer ', '').trim();
-        const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
-          headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${token}` },
-        }).catch(() => null);
-
-        if (userRes && userRes.ok) {
-          const user = await userRes.json();
-          // Verify seat_no matches the user's linked profile
-          const profileRes = await fetch(
-            `${supabaseUrl}/rest/v1/profiles?id=eq.${user.id}&select=seat_no`,
-            { headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${token}` } }
-          ).catch(() => null);
-
-          if (profileRes && profileRes.ok) {
-            const profiles = await profileRes.json();
-            const profileSeatNo = profiles?.[0]?.seat_no;
-            if (profileSeatNo && profileSeatNo.toUpperCase().trim() === seat_no.toUpperCase().trim()) {
-              // Confirmed ownership: use seat_no as the upsert key
-              payload['seat_no'] = seat_no.toUpperCase().trim();
-              conflictKey = 'seat_no';
-            }
-          }
-        }
-      }
-    }
-
-    // Upsert: one entry per student (by seat_no if auth'd, else by name)
-    const res = await fetch(`${supabaseUrl}/rest/v1/leaderboard?on_conflict=${conflictKey}`, {
+    const res = await fetch(`${supabaseUrl}/rest/v1/leaderboard?on_conflict=seat_no`, {
       method: 'POST',
       headers: {
-        'apikey': supabaseKey,
-        'Authorization': `Bearer ${supabaseKey}`,
+        'apikey': serviceKey,
+        'Authorization': `Bearer ${serviceKey}`,
         'Content-Type': 'application/json',
         'Prefer': 'resolution=merge-duplicates',
       },
@@ -149,21 +245,14 @@ export default async function handler(req: Request) {
       throw new Error(`Supabase Error: ${errorText}`);
     }
 
-    return new Response(JSON.stringify({ success: true }), {
+    return new Response(JSON.stringify({ success: true, cgpa: computed.cgpa }), {
       status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: CORS_HEADERS,
     });
-
   } catch (e: any) {
     return new Response(JSON.stringify({ error: e.message }), {
       status: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: CORS_HEADERS,
     });
   }
 }

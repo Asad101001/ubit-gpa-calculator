@@ -352,14 +352,15 @@ function App() {
         seat_no: profile?.seat_no ?? null,
       };
 
-      // Include auth header if logged in (used to verify seat_no ownership server-side)
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (profile?.seat_no) {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session?.access_token) {
-          headers['Authorization'] = `Bearer ${session.access_token}`;
-        }
+      // Leaderboard submission requires an authenticated session so CGPA is verified server-side
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error('Please sign in with your linked account to submit to the leaderboard.');
       }
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.access_token}`,
+      };
 
       const res = await fetch('/api/submit', {
         method: 'POST',

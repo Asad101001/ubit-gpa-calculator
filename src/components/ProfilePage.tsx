@@ -69,7 +69,12 @@ export const ProfilePage = () => {
         // Fallback to public API (covers edge cases / local dev)
         let resultsData: any[] | null = null;
         try {
-          const res = await fetch('/api/results');
+          const headers: Record<string, string> = {};
+          const { data: { session } } = await supabase.auth.getSession();
+          if (session?.access_token) {
+            headers['Authorization'] = `Bearer ${session.access_token}`;
+          }
+          const res = await fetch('/api/results', { headers });
           const contentType = res.headers.get('content-type') || '';
           if (res.ok && (contentType.includes('application/json') || res.status === 200)) {
             const rawText = await res.text();
@@ -78,11 +83,7 @@ export const ProfilePage = () => {
             }
           }
         } catch {
-          // Local dev or API unreachable, will proceed to fallback
-        }
-        if (!resultsData) {
-          const fallbackRes = await fetch('/fallback-results.json');
-          if (fallbackRes.ok) resultsData = await fallbackRes.json();
+          // API unreachable
         }
         if (resultsData) {
           const match = resultsData.find((row: any) => String(row.seat_no).toUpperCase().trim() === targetSeatNo);

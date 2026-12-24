@@ -8,7 +8,6 @@ import { getLetterGrade, getMarkColor, DB_SEMESTERS, DB_COURSES, VALID_DB_SUBJEC
 import { parseMark } from '../lib/gpa';
 import { semProgress, normalizeSeat, type StudentRow } from '../lib/resultsHelpers';
 import { semTheme } from '../lib/semTheme';
-import { generateTranscriptPDF } from '../lib/transcriptGenerator';
 import { triggerConfetti } from '../lib/confetti';
 import { useAuthStore } from '../store/useAuthStore';
 import { supabase } from '../lib/supabase';
@@ -341,11 +340,16 @@ export const StudentResultCard = ({
             onClick={() => {
               if (!canViewMarks) return;
               triggerConfetti();
-              toast.promise(Promise.resolve(generateTranscriptPDF(student)), {
-                loading: 'Generating PDF transcript...',
-                success: 'Transcript downloaded!',
-                error: 'Could not generate transcript.',
-              });
+              toast.promise(
+                import('../lib/transcriptGenerator').then(({ generateTranscriptPDF }) =>
+                  generateTranscriptPDF(student)
+                ),
+                {
+                  loading: 'Generating PDF transcript...',
+                  success: 'Transcript downloaded!',
+                  error: 'Could not generate transcript.',
+                }
+              );
             }}
             disabled={!canViewMarks}
             className={`${btnBase} ${canViewMarks ? 'bg-[#e6b400] hover:bg-[#f0c000] text-black' : 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'}`}

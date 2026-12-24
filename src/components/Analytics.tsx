@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
 import { ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, ReferenceLine, Cell } from 'recharts';
 import { TrendingUp, TrendingDown, BookOpen, Download } from 'lucide-react';
-import { generateTranscriptPDF } from '../lib/transcriptGenerator';
 import { AnimatedCounter } from './AnimatedCounter';
 import { SEM1_COURSES, SEM2_COURSES, SEM3_COURSES, SEM4_COURSES, SEM5_COURSES } from '../lib/utils';
 
@@ -87,7 +86,7 @@ export const Analytics = ({
           </div>
 
           <button
-            onClick={() => {
+            onClick={async () => {
               const hasMissingMarks = Object.values(sem1Grades).some(m => m === '') || Object.values(sem2Grades).some(m => m === '');
               if (hasMissingMarks) {
                 alert("Cannot generate transcript: Marks are missing for one or more subjects.");
@@ -109,6 +108,7 @@ export const Analytics = ({
                   if (mark !== '') studentObj[mapCodeToId(code)] = mark;
                 });
               });
+              const { generateTranscriptPDF } = await import('../lib/transcriptGenerator');
               generateTranscriptPDF(studentObj);
             }}
             className={`flex items-center gap-2 px-5 py-2.5 font-black text-xs rounded-xl border-2 border-black transition-all shadow-[2px_2px_0px_0px_#000] active:scale-95 group ${

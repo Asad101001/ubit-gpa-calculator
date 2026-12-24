@@ -50,7 +50,7 @@ export const GradingPage = ({ onBack }: GradingPageProps) => {
             <BookOpen size={28} />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-textMain tracking-tight">Official UBIT Grading Policy</h1>
+            <h1 className="text-2xl sm:text-3xl font-black text-textMain tracking-tight">UBIT Grading Policy (Reference)</h1>
             <p className="text-xs sm:text-sm text-textMuted font-semibold mt-1">
               Semester System Rules • Department of Computer Science
             </p>
@@ -103,7 +103,7 @@ export const GradingPage = ({ onBack }: GradingPageProps) => {
 
         {/* Footer info */}
         <div className="pt-6 border-t-2 border-black flex justify-between items-center">
-          <span className="text-xs font-bold text-textMuted">Official UOK Semester Section Regulations</span>
+          <span className="text-xs font-bold text-textMuted">Unofficial reference — verify with UOK Semester Section</span>
           <button
             onClick={onBack}
             className="px-6 py-2.5 bg-[#801618] text-white font-extrabold text-xs rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:bg-[#9b1b1e] transition-all"

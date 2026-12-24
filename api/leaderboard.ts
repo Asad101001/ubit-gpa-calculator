@@ -2,8 +2,9 @@ export const config = {
   runtime: 'edge',
 };
 
+const PUBLIC_LEADERBOARD_COLUMNS = 'id,name,cgpa,gpa1,gpa2,gpa3,seat_no,created_at';
+
 export default async function handler(req: Request) {
-  // CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
@@ -23,8 +24,9 @@ export default async function handler(req: Request) {
   const supabaseKey = (globalThis as any).process?.env?.VITE_SUPABASE_ANON_KEY ?? '';
 
   try {
+    // Select explicit public columns ONLY — never return ip_address or private fields
     const res = await fetch(
-      `${supabaseUrl}/rest/v1/leaderboard?select=*&order=cgpa.desc.nullslast`,
+      `${supabaseUrl}/rest/v1/leaderboard?select=${PUBLIC_LEADERBOARD_COLUMNS}&order=cgpa.desc.nullslast`,
       {
         headers: {
           'apikey': supabaseKey,
@@ -43,7 +45,6 @@ export default async function handler(req: Request) {
       status: 200,
       headers: {
         'Content-Type': 'application/json',
-        // Edge/CDN cache: 60s fresh, up to 5 min stale-while-revalidate
         'Cache-Control': 's-maxage=60, stale-while-revalidate=300',
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, OPTIONS',

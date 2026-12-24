@@ -21,8 +21,28 @@ const SECTION_A_SEATS = new Set([
   'B24110006155', 'B24110006158', 'B24110006159', 'B24110006162', 'B24110006166'
 ]);
 
+const SUBJECT_COLUMNS = [
+  'cs351', 'cs353', 'cs355', 'cs357', 'cs359', 'cs361',
+  'cs352', 'cs354', 'cs356', 'cs358', 'cs360', 'cs362',
+  'cs451', 'cs453', 'cs455', 'cs457', 'cs459', 'cs461',
+  'cs452', 'cs454', 'cs456', 'cs458', 'cs460', 'cs462',
+];
+
+function stripMarks(row: Record<string, any>) {
+  const masked: Record<string, any> = {
+    seat_no: row.seat_no,
+    name: row.name,
+    is_hidden: true,
+  };
+  for (const col of SUBJECT_COLUMNS) {
+    if (col in row) {
+      masked[col] = null;
+    }
+  }
+  return masked;
+}
+
 export default async function handler(req: Request) {
-  // CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
@@ -40,18 +60,55 @@ export default async function handler(req: Request) {
 
   const supabaseUrl = (globalThis as any).process?.env?.VITE_SUPABASE_URL ?? '';
   const supabaseKey = (globalThis as any).process?.env?.VITE_SUPABASE_ANON_KEY ?? '';
-  // Service key: used for reading profiles (bypasses RLS row filters) 
-  const serviceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY
-    ?? supabaseKey;
+  // Service role key is required under strict RLS so hidden marks are never queried directly by clients
+  const serviceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY || supabaseKey;
 
   try {
-    // Fetch student_results (anon key is fine — public read policy)
-    // Fetch profiles with service key to reliably get visibility settings under any RLS config
+    // Optionally identify authenticated caller so an owner or admin can view their own hidden marks
+    let callerSeatNo: string | null = null;
+    let callerIsAdmin = false;
+    const authHeader = req.headers.get('authorization');
+
+    if (authHeader && authHeader.toLowerCase().startsWith('bearer ')) {
+      const token = authHeader.slice(7).trim();
+      const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+        headers: {
+          'apikey': supabaseKey,
+          'Authorization': `Bearer ${token}`,
+        },
+      }).catch(() => null);
+
+      if (userRes && userRes.ok) {
+        const user = await userRes.json().catch(() => null);
+        if (user?.id) {
+          const callerProfileRes = await fetch(
+            `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=seat_no,is_admin`,
+            {
+              headers: {
+                'apikey': serviceKey,
+                'Authorization': `Bearer ${serviceKey}`,
+              },
+            }
+          ).catch(() => null);
+
+          if (callerProfileRes && callerProfileRes.ok) {
+            const callerProfiles = await callerProfileRes.json().catch(() => []);
+            if (callerProfiles?.[0]) {
+              callerSeatNo = callerProfiles[0].seat_no
+                ? String(callerProfiles[0].seat_no).toUpperCase().trim()
+                : null;
+              callerIsAdmin = !!callerProfiles[0].is_admin;
+            }
+          }
+        }
+      }
+    }
+
     const [resultsRes, profilesRes] = await Promise.all([
       fetch(`${supabaseUrl}/rest/v1/student_results?select=*`, {
         headers: {
-          'apikey': supabaseKey,
-          'Authorization': `Bearer ${supabaseKey}`,
+          'apikey': serviceKey,
+          'Authorization': `Bearer ${serviceKey}`,
         },
       }),
       fetch(`${supabaseUrl}/rest/v1/profiles?select=seat_no,show_results_publicly`, {
@@ -74,46 +131,58 @@ export default async function handler(req: Request) {
       if (Array.isArray(allProfiles)) {
         allProfiles.forEach((p: any) => {
           if (p.seat_no) {
-            profileVisibilityMap.set(String(p.seat_no).toUpperCase().trim(), !!p.show_results_publicly);
+            profileVisibilityMap.set(
+              String(p.seat_no).toUpperCase().trim(),
+              !!p.show_results_publicly
+            );
           }
         });
       }
     }
 
-    // Attach is_hidden flag:
-    // If a user has a registered profile, their show_results_publicly preference is authoritative.
-    // If they have no profile, fall back to student_results.is_hidden.
-    const enrichedData = data.map((row: any) => {
-      const seatNo = row.seat_no ? String(row.seat_no).toUpperCase().trim() : '';
-      let isHidden = !!row.is_hidden;
-      if (seatNo && profileVisibilityMap.has(seatNo)) {
-        isHidden = !profileVisibilityMap.get(seatNo);
-      }
-      return { ...row, is_hidden: isHidden };
-    });
+    // Filter strictly to Section A roster and STRIP marks server-side when hidden
+    const sectionAData = data
+      .filter((row: any) => {
+        const seatNo = row.seat_no ? String(row.seat_no).toUpperCase().trim() : '';
+        return SECTION_A_SEATS.has(seatNo);
+      })
+      .map((row: any) => {
+        const seatNo = row.seat_no ? String(row.seat_no).toUpperCase().trim() : '';
+        let isHidden = !!row.is_hidden;
+        if (seatNo && profileVisibilityMap.has(seatNo)) {
+          isHidden = !profileVisibilityMap.get(seatNo);
+        }
 
-    // Filter strictly to official Section A roster (~75 students)
-    const sectionAData = enrichedData.filter((row: any) => {
-      const seatNo = row.seat_no ? String(row.seat_no).toUpperCase().trim() : '';
-      return SECTION_A_SEATS.has(seatNo);
-    });
+        const isAuthorized = callerIsAdmin || (callerSeatNo !== null && callerSeatNo === seatNo);
+
+        if (isHidden && !isAuthorized) {
+          return stripMarks(row);
+        }
+        return { ...row, is_hidden: isHidden };
+      });
+
+    const isPersonalized = callerIsAdmin || callerSeatNo !== null;
 
     return new Response(JSON.stringify(sectionAData), {
       status: 200,
       headers: {
         'Content-Type': 'application/json',
-        // Short-lived CDN cache (60s) + stale-while-revalidate (5 min) for fast global reads
-        // Results change infrequently — no reason for no-store which penalises every user
-        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+        // Never cache authenticated/personalized responses on a shared CDN
+        'Cache-Control': isPersonalized
+          ? 'private, no-store'
+          : 'public, s-maxage=60, stale-while-revalidate=300',
+        'Vary': 'Authorization',
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, OPTIONS',
       },
     });
-
   } catch (e: any) {
     return new Response(JSON.stringify({ error: e.message || 'Server error' }), {
       status: 500,
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+      },
     });
   }
 }
