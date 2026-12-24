@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, FileText, Download, ExternalLink, Search, FileSpreadsheet, ShieldCheck } from 'lucide-react';
 import { OFFICIAL_MARKSHEETS, type MarksheetDocument } from '../lib/resultsArchive';
+import { useEscapeKey } from '../lib/useEscapeKey';
 
 interface Props {
   isOpen: boolean;
@@ -12,6 +13,7 @@ interface Props {
 export const OfficialMarksheetsModal = ({ isOpen, onClose, initialSemester = 'all' }: Props) => {
   const [selectedSem, setSelectedSem] = useState<number | 'all'>(initialSemester);
   const [search, setSearch] = useState('');
+  useEscapeKey(isOpen, onClose);
 
   const filteredDocs = OFFICIAL_MARKSHEETS.filter((doc: MarksheetDocument) => {
     if (selectedSem !== 'all' && doc.semester !== selectedSem) return false;

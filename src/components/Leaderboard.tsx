@@ -120,7 +120,7 @@ const PodiumLeaderboard = ({ data, isLoading }: { data: any[], isLoading: boolea
         <div className="space-y-2.5 max-w-2xl mx-auto pt-4">
           <div className="flex items-center gap-2 mb-1 px-1">
             <Sparkles size={14} className="text-[#801618]" />
-            <span className="text-[11px] font-black text-gray-700 uppercase tracking-wider">Top Batch Contenders</span>
+            <span className="text-xs font-black text-gray-700 uppercase tracking-wider">Top Batch Contenders</span>
           </div>
           {rest.map((student, idx) => (
             <motion.div 
@@ -138,7 +138,7 @@ const PodiumLeaderboard = ({ data, isLoading }: { data: any[], isLoading: boolea
                 <span className="font-bold text-xs sm:text-sm text-black truncate">{student.name}</span>
               </div>
               <div className="px-3 py-1 bg-[#801618] border-2 border-black rounded-lg font-mono font-black text-xs sm:text-sm text-white shadow-[1px_1px_0px_0px_#000]">
-                {student.cgpa.toFixed(2)} <span className="text-[10px] uppercase font-bold text-white/80">CGPA</span>
+                {student.cgpa.toFixed(2)} <span className="text-xs uppercase font-bold text-white/80">CGPA</span>
               </div>
             </motion.div>
           ))}
@@ -219,7 +219,7 @@ export const SubmitModal = ({ isOpen, onClose, onSubmit, name, setName, isSubmit
                 </button>
               </form>
               
-              <p className="text-gray-500 text-[10px] mt-3.5 uppercase tracking-wider font-bold">
+              <p className="text-gray-500 text-xs mt-3.5 uppercase tracking-wider font-bold">
                 1 submission allowed per verified student record
               </p>
             </div>
@@ -250,7 +250,7 @@ export const Leaderboard = ({
             <Trophy className="w-5 h-5" strokeWidth={2.5} />
           </div>
           <div>
-            <p className="text-[10px] font-black text-[#801618] uppercase tracking-widest leading-none mb-1">Batch 2024–28</p>
+            <p className="text-xs font-black text-[#801618] uppercase tracking-widest leading-none mb-1">Batch 2024–28</p>
             <h2 className="text-2xl sm:text-3xl font-black text-textMain tracking-tight">Class Leaderboard</h2>
           </div>
         </div>
@@ -269,7 +269,7 @@ export const Leaderboard = ({
             <Database size={16} strokeWidth={2.5} />
             <span>{hasSubmitted ? "Update Score on Leaderboard" : "Submit Your Score to Leaderboard"}</span>
           </button>
-          <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Live Community Standings</span>
+          <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Live Community Standings</span>
         </div>
       </div>
     </section>

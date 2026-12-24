@@ -38,7 +38,7 @@ export const GradingPage = ({ onBack }: GradingPageProps) => {
           Back to Calculator
         </button>
         <div className="text-right">
-          <span className="text-[10px] font-extrabold tracking-widest text-textMuted uppercase">Grading Regulations</span>
+          <span className="text-xs font-extrabold tracking-widest text-textMuted uppercase">Grading Regulations</span>
           <p className="text-xs font-bold text-textMain">University of Karachi</p>
         </div>
       </div>

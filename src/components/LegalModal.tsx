@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShieldCheck, Scale, FileText, Check, AlertCircle, Info, ExternalLink } from 'lucide-react';
+import { useEscapeKey } from '../lib/useEscapeKey';
 
 interface LegalModalProps {
   isOpen: boolean;
@@ -10,6 +11,7 @@ interface LegalModalProps {
 
 export const LegalModal = ({ isOpen, initialTab = 'terms', onClose }: LegalModalProps) => {
   const [activeTab, setActiveTab] = useState<'terms' | 'privacy' | 'grading'>(initialTab);
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 

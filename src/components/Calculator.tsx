@@ -1,27 +1,28 @@
+import { useState } from 'react';
 import { motion, type Variants } from 'framer-motion';
 import { toast } from 'react-hot-toast';
-import { 
-  Code2, Cpu, Binary, BookOpen, MessageSquare, Sparkles, Plus, Minus, 
+import {
+  Code2, Cpu, Binary, BookOpen, MessageSquare, Sparkles, Plus, Minus,
   GraduationCap, Award, BookMarked, Trophy, Database,
-  Briefcase, Network, Smartphone
+  Briefcase, Network, Smartphone, ChevronDown
 } from 'lucide-react';
 
-import { 
-  getGradePoint, 
-  SEM1_COURSES, 
-  SEM2_COURSES, 
-  SEM3_COURSES, 
-  SEM4_COURSES, 
-  SEM5_COURSES 
+import {
+  getGradePoint,
+  SEM1_COURSES,
+  SEM2_COURSES,
+  SEM3_COURSES,
+  SEM4_COURSES,
+  SEM5_COURSES
 } from '../lib/utils';
 import { validateMarks } from '../lib/validation';
 import { TentativeCGPA } from './TentativeCGPA';
 
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 24, scale: 0.98 },
-  show: { 
-    opacity: 1, y: 0, scale: 1, 
-    transition: { type: 'spring', stiffness: 280, damping: 24 } 
+  hidden: { opacity: 0, y: 20, scale: 0.99 },
+  show: {
+    opacity: 1, y: 0, scale: 1,
+    transition: { type: 'spring', stiffness: 280, damping: 24 }
   }
 };
 
@@ -42,7 +43,7 @@ const getCourseIcon = (courseCode: string, type: string) => {
 export const CourseSelect = ({ course, value, onChange }: any) => {
   const gp = getGradePoint(typeof value === 'number' ? value : 0);
   const IconComponent = getCourseIcon(course.code, course.type);
-  
+
   const handleDirectChange = (raw: string) => {
     if (raw === '') {
       onChange('');
@@ -57,30 +58,25 @@ export const CourseSelect = ({ course, value, onChange }: any) => {
   };
 
   return (
-    <motion.div 
-      variants={itemVariants}
-      whileHover={{ y: -2 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-      className="group flex flex-col p-2.5 sm:p-3.5 rounded-xl hover:bg-surface/60 border border-transparent hover:border-black/20 transition-all gap-2 sm:gap-3"
-    >
+    <div className="group flex flex-col p-2.5 sm:p-3 rounded-xl hover:bg-surface/60 border border-black/10 hover:border-black/30 transition-colors gap-2">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
         <div className="flex items-center gap-2.5 sm:gap-3.5 flex-1 min-w-0">
-          <div className="flex flex-col items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-surface border-2 border-black text-black group-hover:scale-105 group-hover:bg-[#801618] group-hover:text-white group-hover:shadow-[2px_2px_0px_0px_#000] transition-all shrink-0">
+          <div className="flex flex-col items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-surface border border-black text-black group-hover:bg-[#801618] group-hover:text-white transition-colors shrink-0">
             <IconComponent size={14} className="mb-0.5" strokeWidth={2.25} />
-            <span className="text-[10px] sm:text-xs font-black font-mono tracking-tight leading-none">{course.code.split('-')[1]}</span>
+            <span className="text-xs font-black font-mono tracking-tight leading-none">{course.code.split('-')[1]}</span>
           </div>
           <div className="flex-1 min-w-0">
-            <div className="font-bold text-textMain group-hover:text-black transition-colors text-[13px] sm:text-[14px] leading-tight flex items-center">
+            <div className="font-bold text-textMain group-hover:text-black transition-colors text-[13px] sm:text-sm leading-tight flex items-center">
               <span className="line-clamp-2 w-full pr-1">{course.name}</span>
             </div>
-            <div className="flex items-start gap-1.5 text-[10px] sm:text-[11px] font-medium text-textMuted mt-0.5">
-              <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-gray-100 text-gray-700 border border-gray-300 shrink-0 mt-0.5">
+            <div className="flex items-start gap-1.5 text-xs font-medium text-textMuted mt-0.5">
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-mono font-bold bg-gray-100 text-gray-700 border border-gray-300 shrink-0">
                 {course.credits} Cr
               </span>
-              <div className="flex flex-col min-w-0 leading-tight">
+              <div className="flex flex-col min-w-0 leading-tight pt-0.5">
                 <span className="truncate">{course.instructor}</span>
                 {course.subInstructor && (
-                  <span className="text-[9px] text-gray-500 font-normal truncate mt-0.5">{course.subInstructor}</span>
+                  <span className="text-xs text-gray-500 font-normal truncate mt-0.5">{course.subInstructor}</span>
                 )}
               </div>
             </div>
@@ -89,14 +85,15 @@ export const CourseSelect = ({ course, value, onChange }: any) => {
         <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto mt-1 sm:mt-0">
           <div className="flex items-center">
             <button
+              type="button"
               onClick={() => {
                 const val = typeof value === 'number' ? value : 0;
                 if (val > 0) onChange(val - 1);
               }}
-              aria-label="Decrease marks"
-              className="w-9 h-9 sm:w-9 sm:h-9 flex items-center justify-center rounded-l-lg bg-gray-100 hover:bg-[#801618] hover:text-white border-2 border-black border-r-0 text-black font-black text-sm active:bg-[#9b1b1e] transition-colors select-none touch-manipulation"
+              aria-label={`Decrease marks for ${course.name}`}
+              className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-l-lg bg-gray-100 hover:bg-[#801618] hover:text-white border-2 border-black border-r-0 text-black font-black text-sm active:bg-[#9b1b1e] transition-colors select-none touch-manipulation"
             >
-              <Minus size={13} strokeWidth={3} />
+              <Minus size={14} strokeWidth={3} />
             </button>
             <input
               type="number"
@@ -106,34 +103,33 @@ export const CourseSelect = ({ course, value, onChange }: any) => {
               onChange={(e) => handleDirectChange(e.target.value)}
               onWheel={(e) => e.currentTarget.blur()}
               placeholder="0"
-              className="w-12 sm:w-14 h-9 sm:h-9 bg-white text-black py-0 px-1 border-y-2 border-black font-mono font-black text-base sm:text-sm focus:outline-none placeholder:text-gray-400 text-center touch-manipulation"
+              aria-label={`Marks for ${course.name}`}
+              className="w-14 h-10 sm:h-9 bg-white text-black py-0 px-1 border-y-2 border-black font-mono font-black text-base sm:text-sm focus:outline-none placeholder:text-gray-400 text-center touch-manipulation"
             />
             <button
+              type="button"
               onClick={() => {
                 const val = typeof value === 'number' ? value : 0;
                 if (val < 100) onChange(val + 1);
               }}
-              aria-label="Increase marks"
-              className="w-9 h-9 sm:w-9 sm:h-9 flex items-center justify-center rounded-r-lg bg-gray-100 hover:bg-[#801618] hover:text-white border-2 border-black border-l-0 text-black font-black text-sm active:bg-[#9b1b1e] transition-colors select-none touch-manipulation"
+              aria-label={`Increase marks for ${course.name}`}
+              className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-r-lg bg-gray-100 hover:bg-[#801618] hover:text-white border-2 border-black border-l-0 text-black font-black text-sm active:bg-[#9b1b1e] transition-colors select-none touch-manipulation"
             >
-              <Plus size={13} strokeWidth={3} />
+              <Plus size={14} strokeWidth={3} />
             </button>
           </div>
-          <div className="w-12 sm:w-14 h-9 sm:h-9 text-center rounded-lg bg-rose-50/70 border-2 border-black font-mono font-black text-black flex flex-col justify-center shadow-[1.5px_1.5px_0px_0px_#000]">
-            <span className="text-[7.5px] sm:text-[8px] uppercase tracking-wider text-gray-600 leading-none mb-0.5">GP</span>
-            <span className="text-xs sm:text-sm leading-none">{value === '' ? '-' : gp.toFixed(1)}</span>
+          <div className="w-14 h-10 sm:h-9 text-center rounded-lg bg-rose-50/70 border border-black font-mono font-black text-black flex flex-col justify-center">
+            <span className="text-xs uppercase tracking-wider text-gray-600 leading-none">{value === '' ? '-' : gp.toFixed(1)}</span>
           </div>
         </div>
       </div>
 
-      <div className="w-full px-0.5 mt-0.5">
+      <div className="w-full px-0.5">
         <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden relative">
-          <motion.div 
-            initial={{ width: 0 }}
-            animate={{ width: `${value === '' ? 0 : Math.min(100, Math.max(0, Number(value)))}%` }}
-            transition={{ type: 'spring', stiffness: 120, damping: 20, delay: 0.05 }}
-            className={`absolute top-0 left-0 h-full rounded-full ${
-              typeof value === 'number' && value >= 85 ? 'bg-emerald-500' : 
+          <div
+            style={{ width: `${value === '' ? 0 : Math.min(100, Math.max(0, Number(value)))}%` }}
+            className={`absolute top-0 left-0 h-full rounded-full transition-all duration-300 ${
+              typeof value === 'number' && value >= 85 ? 'bg-emerald-500' :
               typeof value === 'number' && value >= 80 ? 'bg-green-600' :
               typeof value === 'number' && value >= 70 ? 'bg-blue-600' :
               typeof value === 'number' && value >= 60 ? 'bg-gray-500' :
@@ -143,20 +139,162 @@ export const CourseSelect = ({ course, value, onChange }: any) => {
           />
         </div>
       </div>
+    </div>
+  );
+};
+
+interface SemStats {
+  gpa: string;
+  totalQP: number;
+  totalCredits: number;
+  filledCount: number;
+  isComplete: boolean;
+}
+
+interface SemesterCardProps {
+  sem: number;
+  numLabel: string;
+  title: string;
+  icon: any;
+  badgeText?: string;
+  badgeClass?: string;
+  accentBg?: string;
+  pillBg?: string;
+  cardClass?: string;
+  courses: any[];
+  grades: Record<string, number | ''> | undefined;
+  setGrades: ((updater: (prev: any) => any) => void) | undefined;
+  stats: SemStats;
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+const SemesterCard = ({
+  sem,
+  numLabel,
+  title,
+  icon: Icon,
+  badgeText,
+  badgeClass = 'bg-[#801618] text-white',
+  accentBg = 'bg-[#801618]',
+  pillBg = 'bg-rose-50/90',
+  cardClass = '',
+  courses,
+  grades,
+  setGrades,
+  stats,
+  isOpen,
+  onToggle,
+}: SemesterCardProps) => {
+  const displayGpa = stats.filledCount > 0 ? (stats.isComplete ? stats.gpa : `${stats.gpa}*`) : '—';
+
+  return (
+    <motion.div
+      id={`calc-sem-${sem}`}
+      variants={itemVariants}
+      className={`glass rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 relative overflow-hidden flex flex-col justify-between scroll-mt-24 ${cardClass}`}
+    >
+      <div>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={isOpen}
+          className="w-full flex items-center justify-between gap-3 text-left"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl ${accentBg} border-2 border-black flex items-center justify-center font-mono text-base font-black text-white shadow-[2px_2px_0px_0px_#000] shrink-0`}>
+              {numLabel}
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-lg sm:text-xl font-black text-textMain tracking-tight">{title}</h2>
+                <Icon size={16} className="text-[#801618] hidden sm:inline shrink-0" />
+                {badgeText && (
+                  <span className={`inline-flex items-center gap-1 text-xs font-mono font-bold px-2 py-0.5 rounded border border-black uppercase tracking-wider ${badgeClass}`}>
+                    {badgeText}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs font-mono font-bold text-textMuted uppercase tracking-wider mt-0.5">
+                {stats.filledCount}/6 Courses · {stats.totalCredits}/18 Cr
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="px-2.5 py-1 rounded-lg bg-black text-white font-mono font-black text-sm sm:text-base">
+              {displayGpa}
+            </div>
+            <ChevronDown
+              size={20}
+              className={`text-textMain transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+            />
+          </div>
+        </button>
+
+        {isOpen && (
+          <div className="space-y-2 mt-4 pt-4 border-t border-black/15">
+            {courses.map((course) => (
+              <CourseSelect
+                key={course.code}
+                course={course}
+                value={grades ? grades[course.code] : ''}
+                onChange={(val: number | '') => setGrades && setGrades((prev: any) => ({ ...prev, [course.code]: val }))}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {isOpen && (
+        <div className={`mt-4 pt-3 flex items-center justify-between ${pillBg} p-3 rounded-xl border border-black`}>
+          <div className="flex items-center gap-2.5">
+            <div className={`w-7 h-7 rounded-lg ${accentBg} border border-black flex items-center justify-center font-mono font-black text-xs text-white`}>
+              {numLabel}
+            </div>
+            <div>
+              <span className="text-xs font-black uppercase text-black tracking-wide">Semester {sem} GPA</span>
+              <p className="text-xs font-bold text-gray-600">{stats.filledCount} of 6 courses ({stats.totalCredits}/18 Cr)</p>
+            </div>
+          </div>
+          <div className="px-3 py-1 rounded-lg bg-black text-white font-mono font-black text-base sm:text-lg">
+            {displayGpa}
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 };
 
-export const Calculator = ({ 
-  sem1Grades, setSem1Grades, 
+export const Calculator = ({
+  sem1Grades, setSem1Grades,
   sem2Grades, setSem2Grades,
   sem3Grades, setSem3Grades,
   sem4Grades, setSem4Grades,
   sem5Grades, setSem5Grades,
   cgpa,
 }: any) => {
+  // Collapse older semesters by default so mobile scroll stays compact; Sem 4 opens first.
+  const [openSems, setOpenSems] = useState<Record<number, boolean>>({
+    1: false,
+    2: false,
+    3: false,
+    4: true,
+    5: false,
+  });
 
-  const getSemStats = (courses: any[], grades: Record<string, number | ''> | undefined) => {
+  const toggleSem = (sem: number) => {
+    setOpenSems(prev => ({ ...prev, [sem]: !prev[sem] }));
+  };
+
+  const jumpToSem = (sem: number) => {
+    setOpenSems(prev => ({ ...prev, [sem]: true }));
+    requestAnimationFrame(() => {
+      document.getElementById(`calc-sem-${sem}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
+  const getSemStats = (courses: any[], grades: Record<string, number | ''> | undefined): SemStats => {
     let totalQP = 0;
     let totalCredits = 0;
     let filledCount = 0;
@@ -184,10 +322,9 @@ export const Calculator = ({
   const totalCompletedCr = s1Stats.totalCredits + s2Stats.totalCredits + s3Stats.totalCredits + s4Stats.totalCredits + s5Stats.totalCredits;
   const totalCompletedCount = s1Stats.filledCount + s2Stats.filledCount + s3Stats.filledCount + s4Stats.filledCount + s5Stats.filledCount;
 
-  // Concrete CGPA: completed milestones (Sem 1 & 2 full, Sem 1-3 full, Sem 1-4 full, or Sem 1-5 full)
   const isConcrete = (
     s1Stats.filledCount === 6 && s2Stats.filledCount === 6 && (
-      (s3Stats.filledCount === 0 && s4Stats.filledCount === 0 && s5Stats.filledCount === 0) || 
+      (s3Stats.filledCount === 0 && s4Stats.filledCount === 0 && s5Stats.filledCount === 0) ||
       (s3Stats.filledCount === 6 && s4Stats.filledCount === 0 && s5Stats.filledCount === 0) ||
       (s3Stats.filledCount === 6 && s4Stats.filledCount === 6 && s5Stats.filledCount === 0) ||
       (s3Stats.filledCount === 6 && s4Stats.filledCount === 6 && s5Stats.filledCount === 6)
@@ -197,281 +334,148 @@ export const Calculator = ({
     .filter(([, st]) => st.filledCount > 0 && st.filledCount < 6)
     .map(([n]) => n)
     .pop() ?? null;
-  const missingCount = (s1Stats.filledCount < 6 ? 6 - s1Stats.filledCount : 0) + 
+  const missingCount = (s1Stats.filledCount < 6 ? 6 - s1Stats.filledCount : 0) +
                        (s2Stats.filledCount < 6 ? 6 - s2Stats.filledCount : 0);
 
+  const allStats = [
+    { sem: 1, label: 'S1', gpa: s1Stats.filledCount > 0 ? s1Stats.gpa : '—' },
+    { sem: 2, label: 'S2', gpa: s2Stats.filledCount > 0 ? s2Stats.gpa : '—' },
+    { sem: 3, label: 'S3', gpa: s3Stats.filledCount > 0 ? s3Stats.gpa : '—' },
+    { sem: 4, label: 'S4', gpa: s4Stats.filledCount > 0 ? s4Stats.gpa : '—' },
+    { sem: 5, label: 'S5', gpa: s5Stats.filledCount > 0 ? s5Stats.gpa : '—' },
+  ];
+
+  const allExpanded = Object.values(openSems).every(Boolean);
+
   return (
-    <>
-      <motion.div 
+    <div className="space-y-4 sm:space-y-6 relative z-10">
+      {/* ── STICKY SGPA / CGPA SUMMARY BAR ── */}
+      <div className="sticky top-2 z-30 rounded-2xl bg-white/95 backdrop-blur-md border-2 border-black shadow-[3px_3px_0px_0px_#000] p-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <div className="px-2.5 py-1 rounded-lg bg-[#801618] text-white border border-black font-mono font-black text-sm sm:text-base">
+            CGPA {cgpa}
+          </div>
+          <span className="text-xs font-bold text-gray-700 hidden sm:inline">
+            {totalCompletedCr}/90 Cr
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto">
+          {allStats.map(({ sem, label, gpa }) => (
+            <button
+              key={sem}
+              type="button"
+              onClick={() => jumpToSem(sem)}
+              className={`px-2 py-1 rounded-lg border border-black font-mono text-xs font-bold transition-colors shrink-0 ${
+                openSems[sem]
+                  ? 'bg-black text-white'
+                  : 'bg-gray-100 text-black hover:bg-gray-200'
+              }`}
+              title={`Jump to Semester ${sem}`}
+            >
+              {label}: {gpa}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            const next = !allExpanded;
+            setOpenSems({ 1: next, 2: next, 3: next, 4: next, 5: next });
+          }}
+          className="px-2.5 py-1 rounded-lg border border-black bg-rose-50 hover:bg-rose-100 text-xs font-black text-black shrink-0"
+        >
+          {allExpanded ? 'Collapse All' : 'Expand All'}
+        </button>
+      </div>
+
+      <motion.div
         initial="hidden"
         whileInView="show"
-        viewport={{ once: true, margin: "-50px" }}
-        className="grid grid-cols-1 xl:grid-cols-2 gap-6 sm:gap-8 relative z-10"
+        viewport={{ once: true, margin: '-50px' }}
+        className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 relative z-10 items-start"
         variants={{
           hidden: { opacity: 0 },
-          show: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.1 } }
+          show: { opacity: 1, transition: { staggerChildren: 0.04, delayChildren: 0.05 } }
         }}
       >
-        {/* ── SEMESTER 1 CARD ── */}
-        <motion.div 
-          variants={itemVariants}
-          whileHover={{ y: -3 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-          className="glass rounded-2xl sm:rounded-[2.5rem] p-3.5 sm:p-6 md:p-8 relative overflow-hidden flex flex-col justify-between"
-        >
-          <div>
-            <div className="relative z-10 flex items-center justify-between mb-4 sm:mb-6">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#801618] border-2 border-black flex items-center justify-center font-mono text-base sm:text-lg font-black text-white shadow-[2px_2px_0px_0px_#000]">
-                  01
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xl sm:text-2xl font-black text-textMain tracking-tight">Semester One</h2>
-                    <GraduationCap size={16} className="text-[#801618] hidden sm:inline" />
-                  </div>
-                  <p className="text-[10px] sm:text-xs font-mono font-bold text-textMuted uppercase tracking-wider mt-0.5">18 Total Credit Hours</p>
-                </div>
-              </div>
-            </div>
-            <div className="space-y-2 sm:space-y-2.5 relative z-10">
-              {SEM1_COURSES.map((course) => (
-                <CourseSelect 
-                  key={course.code} course={course} value={sem1Grades[course.code]}
-                  onChange={(val: number | '') => setSem1Grades((prev: any) => ({ ...prev, [course.code]: val }))}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Semester 1 GPA Pill */}
-          <div className="mt-5 pt-3.5 border-t-2 border-black/10 flex items-center justify-between bg-rose-50/90 p-3 sm:p-3.5 rounded-2xl border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#801618] border-2 border-black flex items-center justify-center font-mono font-black text-xs text-white shadow-[1px_1px_0px_0px_#000]">
-                01
-              </div>
-              <div>
-                <span className="text-xs font-black uppercase text-black tracking-wide">Semester 1 GPA</span>
-                <p className="text-[10px] font-bold text-gray-600">{s1Stats.filledCount} of 6 courses ({s1Stats.totalCredits}/18 Cr)</p>
-              </div>
-            </div>
-            <div className="px-3 py-1 rounded-xl bg-black text-white border-2 border-black font-mono font-black text-base sm:text-lg shadow-[1.5px_1.5px_0px_0px_#801618]">
-              {s1Stats.filledCount > 0 ? (s1Stats.isComplete ? s1Stats.gpa : `${s1Stats.gpa}*`) : '—'}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ── SEMESTER 2 CARD ── */}
-        <motion.div 
-          variants={itemVariants}
-          whileHover={{ y: -3 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-          className="glass rounded-2xl sm:rounded-[2.5rem] p-3.5 sm:p-6 md:p-8 relative overflow-hidden flex flex-col justify-between"
-        >
-          <div>
-            <div className="relative z-10 flex items-center justify-between mb-4 sm:mb-6">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#801618] border-2 border-black flex items-center justify-center font-mono text-base sm:text-lg font-black text-white shadow-[2px_2px_0px_0px_#000]">
-                  02
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xl sm:text-2xl font-black text-textMain tracking-tight">Semester Two</h2>
-                    <Award size={16} className="text-[#801618] hidden sm:inline" />
-                  </div>
-                  <p className="text-[10px] sm:text-xs font-mono font-bold text-textMuted uppercase tracking-wider mt-0.5">18 Total Credit Hours</p>
-                </div>
-              </div>
-            </div>
-            <div className="space-y-2 sm:space-y-2.5 relative z-10">
-              {SEM2_COURSES.map((course) => (
-                <CourseSelect 
-                  key={course.code} course={course} value={sem2Grades[course.code]}
-                  onChange={(val: number | '') => setSem2Grades((prev: any) => ({ ...prev, [course.code]: val }))}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Semester 2 GPA Pill */}
-          <div className="mt-5 pt-3.5 border-t-2 border-black/10 flex items-center justify-between bg-rose-50/90 p-3 sm:p-3.5 rounded-2xl border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#801618] border-2 border-black flex items-center justify-center font-mono font-black text-xs text-white shadow-[1px_1px_0px_0px_#000]">
-                02
-              </div>
-              <div>
-                <span className="text-xs font-black uppercase text-black tracking-wide">Semester 2 GPA</span>
-                <p className="text-[10px] font-bold text-gray-600">{s2Stats.filledCount} of 6 courses ({s2Stats.totalCredits}/18 Cr)</p>
-              </div>
-            </div>
-            <div className="px-3 py-1 rounded-xl bg-black text-white border-2 border-black font-mono font-black text-base sm:text-lg shadow-[1.5px_1.5px_0px_0px_#801618]">
-              {s2Stats.filledCount > 0 ? (s2Stats.isComplete ? s2Stats.gpa : `${s2Stats.gpa}*`) : '—'}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ── SEMESTER 3 CARD ── */}
-        <motion.div 
-          variants={itemVariants}
-          whileHover={{ y: -3 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-          className="glass rounded-2xl sm:rounded-[2.5rem] p-3.5 sm:p-6 md:p-8 relative overflow-hidden flex flex-col justify-between"
-        >
-          <div>
-            <div className="relative z-10 flex items-center justify-between mb-4 sm:mb-6">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#801618] border-2 border-black flex items-center justify-center font-mono text-base sm:text-lg font-black text-white shadow-[2px_2px_0px_0px_#000]">
-                  03
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xl sm:text-2xl font-black text-textMain tracking-tight">Semester Three</h2>
-                    <BookMarked size={16} className="text-[#801618] hidden sm:inline" />
-                  </div>
-                  <p className="text-[10px] sm:text-xs font-mono font-bold text-textMuted uppercase tracking-wider mt-0.5">18 Total Credit Hours</p>
-                </div>
-              </div>
-            </div>
-            <div className="space-y-2 sm:space-y-2.5 relative z-10">
-              {SEM3_COURSES.map((course) => (
-                <CourseSelect 
-                  key={course.code} course={course} value={sem3Grades[course.code]}
-                  onChange={(val: number | '') => setSem3Grades((prev: any) => ({ ...prev, [course.code]: val }))}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Semester 3 GPA Pill */}
-          <div className="mt-5 pt-3.5 border-t-2 border-black/10 flex items-center justify-between bg-rose-50/90 p-3 sm:p-3.5 rounded-2xl border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#801618] border-2 border-black flex items-center justify-center font-mono font-black text-xs text-white shadow-[1px_1px_0px_0px_#000]">
-                03
-              </div>
-              <div>
-                <span className="text-xs font-black uppercase text-black tracking-wide">Semester 3 GPA</span>
-                <p className="text-[10px] font-bold text-gray-600">{s3Stats.filledCount} of 6 courses ({s3Stats.totalCredits}/18 Cr)</p>
-              </div>
-            </div>
-            <div className="px-3 py-1 rounded-xl bg-black text-white border-2 border-black font-mono font-black text-base sm:text-lg shadow-[1.5px_1.5px_0px_0px_#801618]">
-              {s3Stats.filledCount > 0 ? (s3Stats.isComplete ? s3Stats.gpa : `${s3Stats.gpa}*`) : '—'}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ── SEMESTER 4 CARD (Results Awaited) ── */}
-        <motion.div 
-          variants={itemVariants}
-          whileHover={{ y: -3 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-          className="glass rounded-2xl sm:rounded-[2.5rem] p-3.5 sm:p-6 md:p-8 relative overflow-hidden flex flex-col justify-between border-2 border-[#801618]/40 shadow-[4px_4px_0px_0px_#000]"
-        >
-          <div>
-            <div className="relative z-10 flex items-center justify-between mb-4 sm:mb-6">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#801618] border-2 border-black flex items-center justify-center font-mono text-base sm:text-lg font-black text-white shadow-[2px_2px_0px_0px_#000]">
-                  04
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-xl sm:text-2xl font-black text-textMain tracking-tight">Semester Four</h2>
-                    <span className="flex items-center gap-1 text-[9px] sm:text-[10px] font-mono font-bold bg-[#801618] text-white px-2 py-0.5 rounded border border-black uppercase tracking-wider">
-                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                      Results Awaited
-                    </span>
-                  </div>
-                  <p className="text-[10px] sm:text-xs font-mono font-bold text-textMuted uppercase tracking-wider mt-0.5">18 Total Credit Hours</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-2 sm:space-y-2.5 relative z-10">
-              {SEM4_COURSES.map((course) => (
-                <CourseSelect 
-                  key={course.code} course={course} value={sem4Grades ? sem4Grades[course.code] : ''}
-                  onChange={(val: number | '') => setSem4Grades && setSem4Grades((prev: any) => ({ ...prev, [course.code]: val }))}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Semester 4 GPA Pill */}
-          <div className="mt-5 pt-3.5 border-t-2 border-black/10 flex items-center justify-between bg-rose-50/90 p-3 sm:p-3.5 rounded-2xl border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#801618] border-2 border-black flex items-center justify-center font-mono font-black text-xs text-white shadow-[1px_1px_0px_0px_#000]">
-                04
-              </div>
-              <div>
-                <span className="text-xs font-black uppercase text-black tracking-wide">Semester 4 GPA</span>
-                <p className="text-[10px] font-bold text-gray-600">{s4Stats.filledCount} of 6 courses ({s4Stats.totalCredits}/18 Cr)</p>
-              </div>
-            </div>
-            <div className="px-3 py-1 rounded-xl bg-black text-white border-2 border-black font-mono font-black text-base sm:text-lg shadow-[1.5px_1.5px_0px_0px_#801618]">
-              {s4Stats.filledCount > 0 ? (s4Stats.isComplete ? s4Stats.gpa : `${s4Stats.gpa}*`) : '—'}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ── SEMESTER 5 CARD (BS 3rd Year - Interactive Calculator) ── */}
-        <motion.div 
-          variants={itemVariants}
-          whileHover={{ y: -3 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-          className="glass rounded-2xl sm:rounded-[2.5rem] p-3.5 sm:p-6 md:p-8 relative overflow-hidden flex flex-col justify-between border-2 border-black shadow-[4px_4px_0px_0px_#000] xl:col-span-2 max-w-3xl mx-auto w-full"
-        >
-          <div>
-            <div className="relative z-10 flex items-center justify-between mb-4 sm:mb-6">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-700 border-2 border-black flex items-center justify-center font-mono text-base sm:text-lg font-black text-white shadow-[2px_2px_0px_0px_#000]">
-                  05
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-xl sm:text-2xl font-black text-textMain tracking-tight">Semester Five</h2>
-                    <span className="flex items-center gap-1 text-[9px] sm:text-[10px] font-mono font-bold bg-amber-400 text-black px-2 py-0.5 rounded border border-black uppercase tracking-wider">
-                      Starts January
-                    </span>
-                  </div>
-                  <p className="text-[10px] sm:text-xs font-mono font-bold text-textMuted uppercase tracking-wider mt-0.5">18 Total Credit Hours</p>
-                </div>
-              </div>
-
-            </div>
-
-            <div className="space-y-2 sm:space-y-2.5 relative z-10">
-              {SEM5_COURSES.map((course) => (
-                <CourseSelect 
-                  key={course.code} course={course} value={sem5Grades ? sem5Grades[course.code] : ''}
-                  onChange={(val: number | '') => setSem5Grades && setSem5Grades((prev: any) => ({ ...prev, [course.code]: val }))}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Semester 5 GPA Pill */}
-          <div className="mt-5 pt-3.5 border-t-2 border-black/10 flex items-center justify-between bg-purple-50/90 p-3 sm:p-3.5 rounded-2xl border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-purple-700 border-2 border-black flex items-center justify-center font-mono font-black text-xs text-white shadow-[1px_1px_0px_0px_#000]">
-                05
-              </div>
-              <div>
-                <span className="text-xs font-black uppercase text-black tracking-wide">Semester 5 GPA</span>
-                <p className="text-[10px] font-bold text-gray-600">{s5Stats.filledCount} of 6 courses ({s5Stats.totalCredits}/18 Cr)</p>
-              </div>
-            </div>
-            <div className="px-3 py-1 rounded-xl bg-black text-white border-2 border-black font-mono font-black text-base sm:text-lg shadow-[1.5px_1.5px_0px_0px_#801618]">
-              {s5Stats.filledCount > 0 ? (s5Stats.isComplete ? s5Stats.gpa : `${s5Stats.gpa}*`) : '—'}
-            </div>
-          </div>
-        </motion.div>
+        <SemesterCard
+          sem={1}
+          numLabel="01"
+          title="Semester One"
+          icon={GraduationCap}
+          courses={SEM1_COURSES}
+          grades={sem1Grades}
+          setGrades={setSem1Grades}
+          stats={s1Stats}
+          isOpen={openSems[1]}
+          onToggle={() => toggleSem(1)}
+        />
+        <SemesterCard
+          sem={2}
+          numLabel="02"
+          title="Semester Two"
+          icon={Award}
+          courses={SEM2_COURSES}
+          grades={sem2Grades}
+          setGrades={setSem2Grades}
+          stats={s2Stats}
+          isOpen={openSems[2]}
+          onToggle={() => toggleSem(2)}
+        />
+        <SemesterCard
+          sem={3}
+          numLabel="03"
+          title="Semester Three"
+          icon={BookMarked}
+          courses={SEM3_COURSES}
+          grades={sem3Grades}
+          setGrades={setSem3Grades}
+          stats={s3Stats}
+          isOpen={openSems[3]}
+          onToggle={() => toggleSem(3)}
+        />
+        <SemesterCard
+          sem={4}
+          numLabel="04"
+          title="Semester Four"
+          icon={Database}
+          badgeText="In Progress"
+          badgeClass="bg-[#801618] text-white"
+          cardClass="border-2 border-[#801618]/50"
+          courses={SEM4_COURSES}
+          grades={sem4Grades}
+          setGrades={setSem4Grades}
+          stats={s4Stats}
+          isOpen={openSems[4]}
+          onToggle={() => toggleSem(4)}
+        />
+        <SemesterCard
+          sem={5}
+          numLabel="05"
+          title="Semester Five"
+          icon={Sparkles}
+          badgeText="Upcoming"
+          badgeClass="bg-amber-400 text-black"
+          accentBg="bg-purple-700"
+          pillBg="bg-purple-50/90"
+          cardClass="xl:col-span-2 max-w-3xl mx-auto w-full"
+          courses={SEM5_COURSES}
+          grades={sem5Grades}
+          setGrades={setSem5Grades}
+          stats={s5Stats}
+          isOpen={openSems[5]}
+          onToggle={() => toggleSem(5)}
+        />
 
         {/* ── OVERALL CUMULATIVE CGPA PILL ── */}
         <motion.div
           variants={itemVariants}
-          className="xl:col-span-2 max-w-4xl mx-auto w-full p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-[#801618] border-2 border-black shadow-[5px_5px_0px_0px_#000] flex flex-col sm:flex-row items-center justify-between gap-4"
+          className="xl:col-span-2 max-w-4xl mx-auto w-full p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-[#801618] border-2 border-black shadow-[4px_4px_0px_0px_#000] flex flex-col sm:flex-row items-center justify-between gap-4"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-black text-white flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_0px_#000] flex-shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-black text-white flex items-center justify-center border-2 border-black flex-shrink-0">
               <Trophy size={22} strokeWidth={2.5} />
             </div>
             <div className="text-center sm:text-left">
@@ -480,8 +484,8 @@ export const Calculator = ({
                   Cumulative CGPA
                 </span>
                 {isConcrete && (
-                  <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-white text-[#801618] border border-black">
-                    Official
+                  <span className="text-xs font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-white text-[#801618] border border-black">
+                    Complete
                   </span>
                 )}
               </div>
@@ -504,6 +508,6 @@ export const Calculator = ({
           </div>
         </motion.div>
       </motion.div>
-    </>
+    </div>
   );
 };

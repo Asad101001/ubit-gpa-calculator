@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, LogIn, UserPlus, Mail, Lock, User, Hash, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
+import { useEscapeKey } from '../lib/useEscapeKey';
 
 export const AuthModal = () => {
   const { isAuthModalOpen, authModalMode, closeAuthModal, signIn, signUp, openAuthModal } = useAuthStore();
+  useEscapeKey(isAuthModalOpen, closeAuthModal);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, X, PartyPopper } from 'lucide-react';
+import { useEscapeKey } from '../lib/useEscapeKey';
 
 interface BoycottModalProps {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export const BoycottModal = ({
   errorCode = "ERR_EXAMS_PENDING",
   variant = 'exam'
 }: BoycottModalProps) => {
+  useEscapeKey(isOpen, onClose);
   return (
     <AnimatePresence>
       {isOpen && (
