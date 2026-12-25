@@ -65,7 +65,7 @@ describe('Edge Serverless Handler: /api/submit', () => {
         return Promise.resolve(new Response(JSON.stringify({ id: 'user-1' }), { status: 200 }));
       }
       if (url.includes('/rest/v1/profiles')) {
-        return Promise.resolve(new Response(JSON.stringify([{ seat_no: 'B24110006087' }]), { status: 200 }));
+        return Promise.resolve(new Response(JSON.stringify([{ seat_no: 'B24110006087', is_verified: true, is_admin: false }]), { status: 200 }));
       }
       if (url.includes('/rest/v1/student_results')) {
         return Promise.resolve(new Response(JSON.stringify([{
