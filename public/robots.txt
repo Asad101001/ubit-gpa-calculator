@@ -46,7 +46,6 @@ Allow: /
 
 # Sitemaps
 Sitemap: https://ubit-results-28.vercel.app/sitemap.xml
-Sitemap: https://ubit-results-28.vercel.app/sitemap-pages.xml
 
 # Host
 Host: https://ubit-results-28.vercel.app

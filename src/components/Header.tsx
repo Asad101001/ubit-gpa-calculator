@@ -3,12 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Home, User, LogOut, Shield, ChevronDown, Calculator, Table, Share2 } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import type { ViewType } from '../App';
-import { shareNative, copyToClipboard, shareWhatsApp } from '../lib/shareUtils';
-import { toast } from 'react-hot-toast';
+import { ShareCardPopover } from './ShareCardPopover';
 
 export const Header = ({ currentView, navigateTo }: { currentView: ViewType, navigateTo: (v: ViewType) => void, activeSection?: string }) => {
   const { user, profile, openAuthModal, signOut } = useAuthStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -110,26 +110,24 @@ export const Header = ({ currentView, navigateTo }: { currentView: ViewType, nav
 
         {/* Right side controls */}
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Quick Share Button */}
-          <button
-            onClick={async () => {
-              const shared = await shareNative();
-              if (!shared) {
-                const ok = await copyToClipboard();
-                if (ok) {
-                  toast.success('Link copied! Share it with your classmates 🚀');
-                } else {
-                  shareWhatsApp();
-                }
-              }
-            }}
-            aria-label="Share UBIT Portal"
-            title="Share UBIT GPA Calculator with friends"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 hover:text-black rounded-lg font-bold text-xs border-2 border-black/30 hover:border-black shadow-[1px_1px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all"
-          >
-            <Share2 size={13} strokeWidth={2.5} aria-hidden="true" />
-            <span className="hidden sm:inline">Share</span>
-          </button>
+          {/* Quick Share Card Trigger */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                setIsDropdownOpen(false);
+                setIsShareOpen((prev) => !prev);
+              }}
+              aria-expanded={isShareOpen}
+              aria-haspopup="dialog"
+              aria-label="Share UBIT Portal"
+              title="Share UBIT GPA Calculator with friends"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gray-100 hover:bg-[#E6B400] text-black rounded-lg font-black text-xs border-2 border-black shadow-[2px_2px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all"
+            >
+              <Share2 size={13} strokeWidth={2.5} aria-hidden="true" />
+              <span className="hidden sm:inline">Share</span>
+            </button>
+            <ShareCardPopover isOpen={isShareOpen} onClose={() => setIsShareOpen(false)} />
+          </div>
 
           {/* Auth Controls */}
           {user && profile ? (
