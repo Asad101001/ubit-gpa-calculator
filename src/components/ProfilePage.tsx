@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, ShieldCheck, LogOut, Edit3, Check, X, Loader2, Users, ChevronDown, ArrowLeft, Search, Trash2, Download, Eye, EyeOff, Mail, RefreshCw, BarChart3 } from 'lucide-react';
 
@@ -8,7 +8,7 @@ import { supabase } from '../lib/supabase';
 import { getGradePoint, getLetterGrade, getMarkColor, DB_COURSES, DB_SEMESTERS, VALID_DB_SUBJECTS, LATEST_EDITABLE_SEM } from '../lib/utils';
 import { cumulativeStats, formatGpa } from '../lib/gpa';
 import { TentativeCGPA } from './TentativeCGPA';
-import { ProfileInsights } from './ProfileInsights';
+const ProfileInsights = lazy(() => import('./ProfileInsights').then(m => ({ default: m.ProfileInsights })));
 
 const SUBJECTS_META = DB_COURSES;
 
@@ -467,7 +467,13 @@ export const ProfilePage = () => {
           </div>
 
           <div className="mb-8">
-            <ProfileInsights marks={studentData} />
+            <Suspense fallback={
+              <div className="h-48 rounded-2xl border-2 border-black bg-gray-100 animate-pulse flex items-center justify-center text-xs font-black uppercase tracking-wider text-gray-500">
+                Loading Insights…
+              </div>
+            }>
+              <ProfileInsights marks={studentData} />
+            </Suspense>
           </div>
 
           {DB_SEMESTERS.map(({ sem }) => (

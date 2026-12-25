@@ -53,9 +53,11 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
           <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-black shadow-[6px_6px_0px_0px_#000000] bg-surface group">
             <img
               src="/images/ubit_building_day.webp"
+              srcSet="/images/ubit_building_day_mobile.webp 720w, /images/ubit_building_day.webp 1200w"
+              sizes="(max-width: 640px) 100vw, 1200px"
               alt="UBIT Building - Department of Computer Science"
               width="1200"
-              height="320"
+              height="669"
               fetchPriority="high"
               decoding="async"
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"

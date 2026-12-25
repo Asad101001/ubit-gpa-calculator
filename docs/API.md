@@ -1,38 +1,72 @@
-# Serverless API Reference
+<div align="center">
+  <h1>Serverless API Reference</h1>
+  <p>
+    <img src="https://img.shields.io/badge/Endpoints-6_Handlers-801618?style=for-the-badge&logo=vercel&logoColor=white" alt="6 Handlers" />
+    <img src="https://img.shields.io/badge/Auth-Bearer_JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=E6B400" alt="Bearer JWT" />
+    <img src="https://img.shields.io/badge/Masking-Fail--Closed-16a34a?style=for-the-badge&logo=shield&logoColor=white" alt="Fail-Closed" />
+  </p>
+</div>
 
-All endpoints live under `api/` and are deployed as Vercel Serverless Functions backed by Supabase.
+---
 
-## Endpoint Summary
+## Endpoint Matrix
 
-| Endpoint | Method | Auth | Purpose |
-| --- | --- | --- | --- |
-| `/api/results` | `GET` | Optional Bearer JWT | Returns class results (`Sem 1–4`). Strips hidden students' marks to `null` for unauthorized callers. |
-| `/api/leaderboard` | `GET` | Public | Returns public leaderboard (`name`, `seat_no`, `cgpa`, `gpa1`–`gpa4`, `created_at`). Never returns `email` or `ip_address`. |
-| `/api/submit` | `POST` | Required Bearer JWT | Server-computes CGPA and semester GPAs from `student_results` and upserts the caller's leaderboard row by `seat_no`. |
-| `/api/update-marks` | `POST` | Required Bearer JWT | Updates marks for a verified owner (`is_verified = true`) or admin (`is_admin = true`) and records edits in `mark_audit_log`. |
-| `/api/update-visibility` | `POST` | Required Bearer JWT | Updates `profiles.show_results_publicly` and syncs `student_results.is_hidden`. |
+| Endpoint | Method | Auth | Cache-Control | Purpose |
+| :--- | :---: | :---: | :--- | :--- |
+| `/api/results` | `GET` | Optional JWT | Anon: `s-maxage=30, stale-while-revalidate=60` / Auth: `private, no-store` | Class results (`Sem 1–4`) with server-side hidden-mark masking |
+| `/api/leaderboard` | `GET` | Public | CDN edge cache | Public standings (`name`, `seat_no`, `cgpa`, `gpa1`–`gpa4`, `created_at`) |
+| `/api/submit` | `POST` | JWT (`is_verified` or `is_admin`) | `no-store` | Server-computes CGPA/SGPA from DB and upserts by `seat_no` |
+| `/api/update-marks` | `POST` | JWT (`is_verified` or `is_admin`) | `no-store` | Updates marks for validated keys and logs edits to `mark_audit_log` |
+| `/api/update-visibility` | `POST` | JWT | `no-store` | Syncs `show_results_publicly` / `is_hidden`; deletes LB row when hiding |
+| `/api/admin-delete-user` | `POST` | JWT (`is_admin`) | `no-store` | Admin-only user deletion via Supabase Admin Auth API |
 
-## Detailed Notes
+## Request & Privacy Masking Flow (`GET /api/results`)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant C as Client Browser
+  participant R as GET /api/results
+  participant DB as Supabase (Service Key)
+
+  C->>R: GET /api/results (optional Bearer JWT)
+  R->>DB: Fetch student_results + profiles visibility
+  alt profiles visibility read fails
+    R-->>C: HTTP 500 (fail closed — never leak stale marks)
+  else read succeeds
+    opt Bearer JWT present
+      R->>DB: Verify JWT + read is_verified & is_admin
+    end
+    R->>R: For each hidden row:<br/>unmask only if is_admin OR (seat matches AND is_verified)
+    R-->>C: JSON (Vary: Authorization, strict Cache-Control)
+  end
+```
+
+## Endpoint Details
 
 ### `GET /api/results`
-- Reads `student_results` and `public_profile_visibility` using the server-side Supabase key.
-- When `is_hidden` is `true` (or `show_results_publicly` is `false`), all course mark fields are overwritten with `null` unless the request includes a valid Bearer JWT belonging to that seat's owner or an admin (`is_admin = true`).
-- Response headers: `Cache-Control: private, no-store` and `Vary: Authorization` so CDN caches never leak private scores.
+- Fails closed with HTTP `500` if reading `profiles` visibility fails.
+- Hidden rows (`show_results_publicly === false` or `is_hidden === true`) have all subject scores replaced with `null` unless the caller is an admin or the **verified** (`is_verified = true`) owner of that seat.
+- Authenticated responses always send `Cache-Control: private, no-store` and `Vary: Authorization`.
+- Anonymous responses use a tightened `s-maxage=30, stale-while-revalidate=60` cache window.
 
 ### `GET /api/leaderboard`
-- Explicit column projection excludes sensitive metadata (`ip_address`, `email`).
-- Returns `gpa1`, `gpa2`, `gpa3`, and `gpa4` alongside `cgpa`.
+- Uses `SUPABASE_SERVICE_ROLE_KEY` server-side so strict RLS never returns an empty array (logs a warning if falling back to the anon key).
+- Explicit column projection excludes `email` and `ip_address`.
 
 ### `POST /api/submit`
-- Rejects unauthenticated requests (`401`).
-- Recomputes `cgpa` and semester GPAs server-side from authoritative database marks rather than trusting client-supplied scores.
-- Upserts by `seat_no` (prevents duplicate or spoofed entries).
+- Rejects unauthenticated requests (`401`) and unverified non-admin accounts (`403`).
+- Recomputes `cgpa` and `gpa1`–`gpa4` server-side from authoritative `student_results` rows, ignoring any client-supplied score.
+- Upserts via `on_conflict=seat_no`.
 
 ### `POST /api/update-marks`
-- Validates course keys against `VALID_DB_SUBJECTS` (`Sem 1–4`).
-- Requires `is_verified = true` for non-admin owners.
-- Best-effort writes before/after values and timestamp into `mark_audit_log`.
+- Strictly used by `ProfilePage.tsx` (no direct client Supabase updates).
+- Validates course keys against `VALID_DB_SUBJECTS` and bounds marks `0–100`.
+- Requires `is_verified = true` for non-admin owners and records changes in `mark_audit_log`.
 
 ### `POST /api/update-visibility`
-- Syncs both `profiles.show_results_publicly` and `student_results.is_hidden`.
-- URI-encodes user IDs and sets CORS headers.
+- Updates `profiles.show_results_publicly` and synchronizes `student_results.is_hidden`.
+- Automatically removes the seat's row from `leaderboard` when `show_results_publicly` is set to `false`.
+
+### `POST /api/admin-delete-user`
+- Verifies caller is authenticated and has `is_admin = true` before invoking Supabase Admin Auth deletion.
