@@ -37,10 +37,10 @@ flowchart TD
   Initial["Initial Load<br/>(Home + Header + BottomNav)"] --> Calc["Lazy: Calculator / TargetCGPA / Leaderboard"]
   Initial --> Res["Lazy: ResultsPortal"]
   Initial --> Prof["Lazy: ProfilePage"]
-  Calc -.dynamic import on click.-> PDF["vendor-pdf (jsPDF + AutoTable)"]
-  Res -.dynamic import on click.-> PDF
-  Calc -.lazy route.-> Analytics["Analytics -> vendor-charts (Recharts)"]
-  Prof -.React.lazy + Suspense.-> Insights["ProfileInsights -> vendor-charts (Recharts)"]
+  Calc -. "dynamic import on click" .-> PDF["vendor-pdf (jsPDF + AutoTable)"]
+  Res -. "dynamic import on click" .-> PDF
+  Calc -. "lazy route" .-> Analytics["Analytics -> vendor-charts (Recharts)"]
+  Prof -. "React.lazy + Suspense" .-> Insights["ProfileInsights -> vendor-charts (Recharts)"]
 
   classDef fast fill:#16a34a,stroke:#000,stroke-width:2px,color:#fff
   classDef route fill:#E6B400,stroke:#000,stroke-width:2px,color:#000

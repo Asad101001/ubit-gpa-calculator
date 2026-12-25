@@ -22,11 +22,6 @@
     <img src="https://img.shields.io/badge/Vercel_Serverless-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel" />
   </p>
 
-  <br/>
-
-  <img src="public/images/ubit_building_day.webp" alt="UBIT Building - Department of Computer Science, University of Karachi" width="100%" />
-
-  <br/><br/>
 
   <p>
     <a href="docs/INDEX.md"><img src="https://img.shields.io/badge/Docs_Index-801618?style=flat-square&logo=bookstack&logoColor=white" alt="Docs Index" /></a>
@@ -71,8 +66,8 @@ flowchart LR
   end
 
   UI --> Calc
-  UI -.dynamic import.-> PDF
-  UI -.dynamic import.-> Charts
+  UI -. "dynamic import" .-> PDF
+  UI -. "dynamic import" .-> Charts
   UI --> API_R & API_L & API_S & API_M & API_V & API_D
   UI --> Auth
   API_R & API_L & API_S & API_M & API_V & API_D --> PG
@@ -182,6 +177,9 @@ flowchart LR
 | [`docs/PRIVACY.md`](docs/PRIVACY.md) | Server-side masking, cache safety & static-file caveats |
 | [`docs/RESULTS_ARCHIVE.md`](docs/RESULTS_ARCHIVE.md) | Scanned department marksheets catalogue |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Design tokens, coding guidelines & PR workflow |
+| [`SECURITY.md`](SECURITY.md) | Vulnerability reporting & security boundaries |
+| [`scripts/README.md`](scripts/README.md) | Maintenance & one-off data scripts catalogue |
+| [`supabase/README.md`](supabase/README.md) | SQL schema & migration file catalogue |
 
 <div align="center">
   <br/>
