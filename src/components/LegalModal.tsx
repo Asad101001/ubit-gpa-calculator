@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShieldCheck, Scale, FileText, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-react';
 import { useEscapeKey } from '../lib/useEscapeKey';
@@ -24,11 +24,13 @@ const GRADING_ROWS = [
 
 export const LegalModal = ({ isOpen, initialTab = 'terms', onClose }: LegalModalProps) => {
   const [activeTab, setActiveTab] = useState<'terms' | 'privacy' | 'grading'>(initialTab);
-  useEscapeKey(isOpen, onClose);
-
-  useEffect(() => {
+  const [prevSyncKey, setPrevSyncKey] = useState(`${isOpen}-${initialTab}`);
+  const syncKey = `${isOpen}-${initialTab}`;
+  if (syncKey !== prevSyncKey) {
+    setPrevSyncKey(syncKey);
     setActiveTab(initialTab);
-  }, [initialTab, isOpen]);
+  }
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 

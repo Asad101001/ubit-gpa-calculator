@@ -14,9 +14,9 @@ export const TentativeCGPA = ({
   partialSem = null 
 }: TentativeCGPAProps) => {
   const sizeMap = {
-    sm: { num: 'text-xl sm:text-2xl', label: 'text-[9px]', badge: 'text-[8px]', gap: 'gap-0.5' },
-    md: { num: 'text-2xl sm:text-3xl', label: 'text-[10px]', badge: 'text-[9px]', gap: 'gap-0.5' },
-    lg: { num: 'text-2xl sm:text-3xl', label: 'text-[10px]', badge: 'text-[9px]', gap: 'gap-0.5' },
+    sm: { num: 'text-xl sm:text-2xl', label: 'text-[11px]', badge: 'text-[11px]', gap: 'gap-0.5' },
+    md: { num: 'text-2xl sm:text-3xl', label: 'text-[11px]', badge: 'text-[11px]', gap: 'gap-0.5' },
+    lg: { num: 'text-2xl sm:text-3xl', label: 'text-[11px]', badge: 'text-[11px]', gap: 'gap-0.5' },
   };
   const s = sizeMap[size];
 

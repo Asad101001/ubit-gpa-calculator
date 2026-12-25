@@ -114,7 +114,7 @@ export const ProfilePage = () => {
     if (!studentData) return null;
     const cum = cumulativeStats(studentData);
     return {
-      cgpa: cum.cgpa === null ? '0.000' : cum.cgpa.toFixed(3),
+      cgpa: cum.cgpa === null ? '—' : cum.cgpa.toFixed(3),
       isConcrete: cum.isFinal,
       partialSem: cum.partialSem,
       missingCount: cum.missingCount,
@@ -145,7 +145,7 @@ export const ProfilePage = () => {
           if (!newVal) hiddenSet.add(mySeat);
           else hiddenSet.delete(mySeat);
           localStorage.setItem('hidden_seats', JSON.stringify(Array.from(hiddenSet)));
-        } catch {}
+        } catch { /* localStorage unavailable */ }
       }
       toast.success(newVal ? 'Results are now public.' : 'Results are now hidden.', { icon: newVal ? '👁️' : '🔒' });
     }
@@ -292,7 +292,7 @@ export const ProfilePage = () => {
           if (currentVal) hiddenSet.add(sNo);
           else hiddenSet.delete(sNo);
           localStorage.setItem('hidden_seats', JSON.stringify(Array.from(hiddenSet)));
-        } catch {}
+        } catch { /* localStorage unavailable */ }
       }
       toast.success(`${name}: results are now ${!currentVal ? 'public' : 'hidden'}`);
       fetchAdminUsers();
@@ -364,10 +364,10 @@ export const ProfilePage = () => {
               <p className="text-sm text-textMuted font-mono">{profile.email}</p>
               {profile.seat_no && <p className="text-xs text-textMuted font-mono mt-1">Seat: <span className="font-bold text-textMain">{profile.seat_no}</span></p>}
               <div className="flex items-center gap-2 mt-2">
-                {isAdmin && <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#801618]/15 text-[#801618] text-[10px] font-bold uppercase tracking-wider rounded-sm border border-[#801618]/30"><Shield size={10} /> Admin</span>}
+                {isAdmin && <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#801618]/15 text-[#801618] text-[11px] font-bold uppercase tracking-wider rounded-sm border border-[#801618]/30"><Shield size={10} /> Admin</span>}
                 {isVerified
-                  ? <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-500/10 text-green-700 text-[10px] font-bold uppercase tracking-wider rounded-sm border border-green-500/30"><ShieldCheck size={10} /> Verified</span>
-                  : <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-surfaceHighlight text-textMuted text-[10px] font-bold uppercase tracking-wider rounded-sm border border-border">Unverified</span>}
+                  ? <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-500/10 text-green-700 text-[11px] font-bold uppercase tracking-wider rounded-sm border border-green-500/30"><ShieldCheck size={10} /> Verified</span>
+                  : <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-surfaceHighlight text-textMuted text-[11px] font-bold uppercase tracking-wider rounded-sm border border-border">Unverified</span>}
               </div>
             </div>
           </div>
@@ -386,7 +386,7 @@ export const ProfilePage = () => {
               <h3 className="text-base font-black text-textMain uppercase tracking-tight flex items-center gap-2">
                 <Shield size={16} /> Privacy & Results Visibility
               </h3>
-              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${
+              <span className={`text-[11px] font-black uppercase px-2 py-0.5 rounded border ${
                 profile.show_results_publicly 
                   ? 'bg-green-100 text-green-800 border-green-300' 
                   : 'bg-red-100 text-red-800 border-red-300'
@@ -451,7 +451,7 @@ export const ProfilePage = () => {
             </div>
             {stats && (stats.isConcrete ? (
               <div className="flex flex-col items-center px-4 py-2.5 bg-[#801618] text-white rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-                <span className="text-[10px] font-black uppercase tracking-wider">CGPA</span>
+                <span className="text-[11px] font-black uppercase tracking-wider">CGPA</span>
                 <span className="text-2xl font-black">{stats.cgpa}</span>
               </div>
             ) : (
@@ -476,7 +476,7 @@ export const ProfilePage = () => {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-black text-textMain uppercase tracking-wider">Semester {sem}</span>
                   {stats && sem === stats.latestStartedSem && stats.partialSem === sem && (
-                    <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-100 text-[#801618] border border-rose-300">
+                    <span className="text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-100 text-[#801618] border border-rose-300">
                       Partial
                     </span>
                   )}
@@ -492,7 +492,7 @@ export const ProfilePage = () => {
                   return (
                     <div key={sub.id} className="flex items-center justify-between py-2.5 px-3 hover:bg-surfaceHighlight/50 transition-colors rounded-sm group">
                       <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <span className="text-[10px] font-mono font-bold text-textMuted/50 w-14 shrink-0 hidden sm:block">{sub.code}</span>
+                        <span className="text-[11px] font-mono font-bold text-textMuted/50 w-14 shrink-0 hidden sm:block">{sub.code}</span>
                         <span className="text-xs sm:text-sm font-medium text-textMain truncate">{sub.name}</span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -512,8 +512,8 @@ export const ProfilePage = () => {
                             {marks !== null ? (
                               <div className="flex items-center gap-2">
                                 <span className={`text-sm font-bold w-7 text-right ${getMarkColor(marks)}`}>{marks}</span>
-                                <span className="text-[10px] bg-surfaceHighlight px-1.5 py-0.5 rounded-sm font-bold text-textMuted border border-border w-7 text-center">{getLetterGrade(marks)}</span>
-                                <span className="text-[10px] font-mono text-textMuted w-7 text-right">{getGradePoint(marks).toFixed(1)}</span>
+                                <span className="text-[11px] bg-surfaceHighlight px-1.5 py-0.5 rounded-sm font-bold text-textMuted border border-border w-7 text-center">{getLetterGrade(marks)}</span>
+                                <span className="text-[11px] font-mono text-textMuted w-7 text-right">{getGradePoint(marks).toFixed(1)}</span>
                               </div>
                             ) : <span className="text-xs text-textMuted/50 italic">— Missing</span>}
                             {canEditMarks && sub.sem <= LATEST_EDITABLE_SEM && (
@@ -580,7 +580,7 @@ export const ProfilePage = () => {
                             {icon}
                             <div>
                               <p className="text-xs font-black">{value}</p>
-                              <p className="text-[9px] font-bold uppercase tracking-wide opacity-70">{label}</p>
+                              <p className="text-[11px] font-bold uppercase tracking-wide opacity-70">{label}</p>
                             </div>
                           </div>
                         ))}
@@ -614,7 +614,7 @@ export const ProfilePage = () => {
                   </div>
                   {/* Edit marks for any seat number — no account required */}
                   <div className="mb-4 p-3 bg-brand-500/5 border border-brand-500/20 rounded-sm">
-                    <p className="text-[10px] font-bold text-brand-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <p className="text-[11px] font-bold text-brand-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                       <Edit3 size={10} /> Edit Marks by Seat No (No Account Required)
                     </p>
                     <form className="flex gap-2" onSubmit={(e) => {
@@ -644,12 +644,12 @@ export const ProfilePage = () => {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="text-sm font-bold text-textMain truncate">{u.full_name}</span>
-                              {u.is_admin && <span className="text-[9px] bg-[#801618]/15 text-[#801618] px-1.5 py-0.5 rounded-sm font-bold border border-[#801618]/30">ADMIN</span>}
-                              {!u.show_results_publicly && <span className="text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-sm font-bold border border-red-300 flex items-center gap-0.5"><EyeOff size={8} /> Hidden</span>}
+                              {u.is_admin && <span className="text-[11px] bg-[#801618]/15 text-[#801618] px-1.5 py-0.5 rounded-sm font-bold border border-[#801618]/30">ADMIN</span>}
+                              {!u.show_results_publicly && <span className="text-[11px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-sm font-bold border border-red-300 flex items-center gap-0.5"><EyeOff size={8} /> Hidden</span>}
                             </div>
                             <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-                              <span className="text-[10px] text-textMuted font-mono">{u.email}</span>
-                              {u.seat_no && <span className="text-[10px] text-textMuted font-mono font-bold">📋 {u.seat_no}</span>}
+                              <span className="text-[11px] text-textMuted font-mono">{u.email}</span>
+                              {u.seat_no && <span className="text-[11px] text-textMuted font-mono font-bold">📋 {u.seat_no}</span>}
                               <span className="text-xs text-textMuted">Joined {new Date(u.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                               {u.updated_at && (
                                 <span className="text-xs text-textMuted font-medium">
@@ -682,7 +682,7 @@ export const ProfilePage = () => {
                             </button>
                             {/* Verify */}
                             <button onClick={() => adminToggleVerified(u.id, u.is_verified)}
-                              className={`flex items-center gap-1 px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-sm border-2 transition-all ${
+                              className={`flex items-center gap-1 px-2 py-1.5 text-[11px] font-bold uppercase tracking-wider rounded-sm border-2 transition-all ${
                                 u.is_verified ? 'bg-green-500/10 text-green-700 border-green-500/30' : 'bg-surfaceHighlight text-textMuted border-border'
                               }`}>
                               <ShieldCheck size={11} /> {u.is_verified ? 'Verified' : 'Verify'}
@@ -690,7 +690,7 @@ export const ProfilePage = () => {
                             {/* Admin Role (can't demote self) */}
                             {u.id !== profile.id && (
                               <button onClick={() => adminToggleRole(u.id, u.is_admin)}
-                                className={`flex items-center gap-1 px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-sm border-2 transition-all ${
+                                className={`flex items-center gap-1 px-2 py-1.5 text-[11px] font-bold uppercase tracking-wider rounded-sm border-2 transition-all ${
                                   u.is_admin ? 'bg-[#801618]/15 text-[#801618] border-[#801618]/30' : 'bg-surfaceHighlight text-textMuted border-border'
                                 }`} title="Toggle Admin Role">
                                 <Shield size={11} /> {u.is_admin ? 'Admin' : 'Make Admin'}

@@ -184,7 +184,7 @@ export const AuthModal = () => {
                 {isSignUp && (
                   <>
                     <div className="text-left">
-                      <label className="block text-textMuted text-[10px] font-bold mb-1.5 uppercase tracking-wider">Full Name</label>
+                      <label className="block text-textMuted text-[11px] font-bold mb-1.5 uppercase tracking-wider">Full Name</label>
                       <div className="relative">
                         <User className="absolute left-3 top-1/2 -translate-y-1/2 text-textMuted/50 w-4 h-4" />
                         <input
@@ -199,10 +199,10 @@ export const AuthModal = () => {
                     </div>
                     <div className="text-left">
                       <div className="flex justify-between items-center mb-1.5">
-                        <label className="block text-textMuted text-[10px] font-bold uppercase tracking-wider">
+                        <label className="block text-textMuted text-[11px] font-bold uppercase tracking-wider">
                           Seat Number <span className="text-textMuted/40">(Optional)</span>
                         </label>
-                        {showSeatNoHint && <span className="text-[10px] text-red-500 font-bold">Invalid format</span>}
+                        {showSeatNoHint && <span className="text-[11px] text-red-500 font-bold">Invalid format</span>}
                       </div>
                       <div className="relative">
                         <Hash className="absolute left-3 top-1/2 -translate-y-1/2 text-textMuted/50 w-4 h-4" />
@@ -214,15 +214,15 @@ export const AuthModal = () => {
                           className={`w-full glass-input text-textMain py-3 pl-10 pr-4 text-sm font-bold font-mono placeholder:text-textMuted/40 uppercase ${showSeatNoHint ? 'border-red-500 focus:ring-red-500/20' : ''}`}
                         />
                       </div>
-                      <p className="text-[10px] text-textMuted/50 mt-1 pl-1">Links your account to your results</p>
+                      <p className="text-[11px] text-textMuted/50 mt-1 pl-1">Links your account to your results</p>
                     </div>
                   </>
                 )}
 
                 <div className="text-left">
                   <div className="flex justify-between items-center mb-1.5">
-                    <label className="block text-textMuted text-[10px] font-bold uppercase tracking-wider">Email Address</label>
-                    {showEmailHint && <span className="text-[10px] text-red-500 font-bold">Invalid email</span>}
+                    <label className="block text-textMuted text-[11px] font-bold uppercase tracking-wider">Email Address</label>
+                    {showEmailHint && <span className="text-[11px] text-red-500 font-bold">Invalid email</span>}
                   </div>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-textMuted/50 w-4 h-4" />
@@ -239,8 +239,8 @@ export const AuthModal = () => {
 
                 <div className="text-left">
                   <div className="flex justify-between items-center mb-1.5">
-                    <label className="block text-textMuted text-[10px] font-bold uppercase tracking-wider">Password</label>
-                    {showPasswordHint && <span className="text-[10px] text-red-500 font-bold">Min 6 characters</span>}
+                    <label className="block text-textMuted text-[11px] font-bold uppercase tracking-wider">Password</label>
+                    {showPasswordHint && <span className="text-[11px] text-red-500 font-bold">Min 6 characters</span>}
                   </div>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-textMuted/50 w-4 h-4" />

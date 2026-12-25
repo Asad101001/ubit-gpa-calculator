@@ -33,7 +33,7 @@ export const MetricCard = ({ title, value, subtitle, icon: Icon, highlight = fal
         <div className={`p-2 sm:p-2.5 rounded-xl border-2 border-black ${highlight ? 'bg-white text-[#801618] shadow-[1.5px_1.5px_0px_0px_#000]' : 'bg-[#801618] text-white shadow-[1.5px_1.5px_0px_0px_#000]'}`}>
           <Icon size={18} strokeWidth={2.5} />
         </div>
-        <h3 className={`text-[10px] sm:text-xs font-black uppercase tracking-wider ${highlight ? 'text-white' : 'text-gray-700'}`}>{title}</h3>
+        <h3 className={`text-[11px] sm:text-xs font-black uppercase tracking-wider ${highlight ? 'text-white' : 'text-gray-700'}`}>{title}</h3>
       </div>
       <div className="flex items-baseline gap-2">
         <span className={`text-3xl sm:text-5xl font-black font-mono tracking-tight ${highlight ? 'text-white' : 'text-textMain'}`}>
@@ -49,6 +49,19 @@ export const MetricCard = ({ title, value, subtitle, icon: Icon, highlight = fal
   </motion.div>
 );
 
+const CustomTooltip = ({ active, payload }: any) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="glass p-3 rounded-xl border-2 border-black text-sm shadow-[3px_3px_0px_0px_#000]">
+        <p className="font-black text-textMain mb-0.5">{payload[0].payload.fullname || payload[0].payload.name}</p>
+        {payload[0].payload.semester && <p className="text-textMuted text-xs font-bold mb-1.5">{payload[0].payload.semester}</p>}
+        <p className="text-black font-mono font-black text-base">GPA: {Number(payload[0].value).toFixed(2)}</p>
+      </div>
+    );
+  }
+  return null;
+};
+
 export const Analytics = ({
   bestCourse, worstCourse, chartData,
   sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem5Grades,
@@ -57,19 +70,6 @@ export const Analytics = ({
   const filledEntries = (chartData || []).filter((d: any) => d.isFilled);
   const totalCreditsTaken = filledEntries.reduce((a: number, d: any) => a + (CREDITS_BY_CODE[d.name] ?? 0), 0);
   const semestersTouched = new Set(filledEntries.map((d: any) => d.semester)).size;
-
-  const CustomTooltip = ({ active, payload }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="glass p-3 rounded-xl border-2 border-black text-sm shadow-[3px_3px_0px_0px_#000]">
-          <p className="font-black text-textMain mb-0.5">{payload[0].payload.fullname || payload[0].payload.name}</p>
-          {payload[0].payload.semester && <p className="text-textMuted text-xs font-bold mb-1.5">{payload[0].payload.semester}</p>}
-          <p className="text-black font-mono font-black text-base">GPA: {Number(payload[0].value).toFixed(2)}</p>
-        </div>
-      );
-    }
-    return null;
-  };
 
   return (
     <>
@@ -81,7 +81,7 @@ export const Analytics = ({
           className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8"
         >
           <div>
-            <p className="text-[10px] font-bold text-[#801618] uppercase tracking-widest mb-1">Performance Breakdown</p>
+            <p className="text-[11px] font-bold text-[#801618] uppercase tracking-widest mb-1">Performance Breakdown</p>
             <h2 className="text-2xl sm:text-3xl font-black text-textMain tracking-tight">Advanced Analytics</h2>
           </div>
 

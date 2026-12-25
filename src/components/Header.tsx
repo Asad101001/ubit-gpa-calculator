@@ -75,9 +75,9 @@ export const Header = ({ currentView, navigateTo }: { currentView: ViewType, nav
             </div>
             <div className="flex flex-col items-start leading-none">
               <span className="font-black text-xs sm:text-sm tracking-tight text-black">
-                UBIT <span className="bg-[#801618] text-white px-1.5 py-0.5 rounded border border-black text-[10px] sm:text-xs font-black">RESULTS</span>
+                UBIT <span className="bg-[#801618] text-white px-1.5 py-0.5 rounded border border-black text-[11px] sm:text-xs font-black">RESULTS</span>
               </span>
-              <span className="text-[8px] sm:text-[9px] font-bold text-gray-600 tracking-wide uppercase mt-0.5">
+              <span className="text-[11px] sm:text-[11px] font-bold text-gray-600 tracking-wide uppercase mt-0.5">
                 BSCS Batch 2024–28
               </span>
             </div>
@@ -141,7 +141,7 @@ export const Header = ({ currentView, navigateTo }: { currentView: ViewType, nav
                 aria-label={`${profile.full_name} account menu`}
                 className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-[#801618] hover:bg-[#9b1b1e] text-white rounded-lg font-bold text-xs border-2 border-black shadow-[2px_2px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all"
               >
-                <div className="w-5 h-5 bg-black text-white rounded-full flex items-center justify-center text-[10px] font-black border border-white/30">
+                <div className="w-5 h-5 bg-black text-white rounded-full flex items-center justify-center text-[11px] font-black border border-white/30">
                   {profile.full_name.charAt(0)}
                 </div>
                 <span className="max-w-[80px] sm:max-w-[120px] truncate text-[11px] sm:text-xs">
@@ -164,9 +164,9 @@ export const Header = ({ currentView, navigateTo }: { currentView: ViewType, nav
                   >
                     <div className="px-3.5 py-2.5 border-b border-gray-200 bg-rose-50/70">
                       <p className="text-xs font-black text-black truncate">{profile.full_name}</p>
-                      <p className="text-[10px] text-gray-600 mt-0.5 truncate">{profile.seat_no ? `Seat No: ${profile.seat_no}` : profile.email}</p>
+                      <p className="text-[11px] text-gray-600 mt-0.5 truncate">{profile.seat_no ? `Seat No: ${profile.seat_no}` : profile.email}</p>
                       {profile.is_admin && (
-                        <span className="mt-1 inline-flex items-center gap-1 text-[9px] font-extrabold bg-[#801618] text-white px-1.5 py-0.5 rounded border border-black">
+                        <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-extrabold bg-[#801618] text-white px-1.5 py-0.5 rounded border border-black">
                           ADMIN
                         </span>
                       )}

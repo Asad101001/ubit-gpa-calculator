@@ -263,7 +263,7 @@ export const Leaderboard = ({
         <div className="mt-10 pt-8 border-t-2 border-black flex flex-col items-center justify-center gap-2">
           <button 
             onClick={() => setIsSubmitModalOpen(true)}
-            disabled={Number(cgpa) <= 0}
+            disabled={!Number.isFinite(Number(cgpa)) || Number(cgpa) <= 0}
             className="px-6 py-3.5 bg-[#801618] hover:bg-[#9b1b1e] disabled:opacity-50 disabled:cursor-not-allowed border-2 border-black rounded-xl text-white font-black text-xs sm:text-sm tracking-wide transition-all shadow-[3px_3px_0px_0px_#000] active:scale-95 flex items-center gap-2"
           >
             <Database size={16} strokeWidth={2.5} />

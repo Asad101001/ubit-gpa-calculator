@@ -11,7 +11,6 @@
 import { describe, it, expect } from 'vitest';
 import { getGradePoint, SEM1_COURSES, SEM2_COURSES, SEM3_COURSES } from '../../src/lib/utils';
 import resultsHandler from '../../api/results';
-import submitHandler from '../../api/submit';
 
 // Percentile calculator helper
 function calculatePercentiles(latencies: number[]) {

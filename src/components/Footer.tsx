@@ -32,12 +32,12 @@ export const Footer = ({ navigateTo }: { navigateTo?: (view: ViewType) => void }
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-black text-sm text-black tracking-tight leading-none">
-                    UBIT <span className="bg-[#801618] text-white px-1 py-0.5 rounded border border-black text-[10px]">RESULTS</span>
+                    UBIT <span className="bg-[#801618] text-white px-1 py-0.5 rounded border border-black text-[11px]">RESULTS</span>
                   </h3>
-                  <p className="text-[10px] text-gray-600 font-bold uppercase mt-0.5 truncate">DCS · University of Karachi</p>
+                  <p className="text-[11px] text-gray-600 font-bold uppercase mt-0.5 truncate">DCS · University of Karachi</p>
                 </div>
               </div>
-              <span className="lg:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#801618] border border-black text-[9px] font-black text-white shrink-0">
+              <span className="lg:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#801618] border border-black text-[11px] font-black text-white shrink-0">
                 Batch '28
               </span>
             </div>
@@ -46,7 +46,7 @@ export const Footer = ({ navigateTo }: { navigateTo?: (view: ViewType) => void }
               Unofficial student-built results portal, GPA calculator, target advisor, and PDF transcripts for BSCS Batch 2024–2028.
             </p>
 
-            <div className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#801618] border border-black text-[10px] font-black text-white shadow-[1px_1px_0px_0px_#000]">
+            <div className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#801618] border border-black text-[11px] font-black text-white shadow-[1px_1px_0px_0px_#000]">
               <span className="w-1.5 h-1.5 rounded-full bg-white" />
               BSCS Batch 2024–28 · DCS UOK
             </div>
@@ -213,7 +213,7 @@ export const Footer = ({ navigateTo }: { navigateTo?: (view: ViewType) => void }
               ].map((Tech, i) => (
                 <div
                   key={i}
-                  className="px-2 py-1 rounded-md bg-white border border-black text-[10px] font-bold text-gray-700 flex items-center gap-1 shadow-[1px_1px_0px_0px_#000]"
+                  className="px-2 py-1 rounded-md bg-white border border-black text-[11px] font-bold text-gray-700 flex items-center gap-1 shadow-[1px_1px_0px_0px_#000]"
                 >
                   <Tech.icon size={11} />
                   <span>{Tech.name}</span>
@@ -228,7 +228,7 @@ export const Footer = ({ navigateTo }: { navigateTo?: (view: ViewType) => void }
           <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 min-w-0">
             <span className="truncate">© {new Date().getFullYear()} UBIT Results Hub</span>
             <span className="hidden sm:inline text-gray-400">·</span>
-            <span className="text-[10px] sm:text-[11px] font-mono text-gray-500">BSCS Batch 2024–28</span>
+            <span className="text-[11px] sm:text-[11px] font-mono text-gray-500">BSCS Batch 2024–28</span>
           </div>
 
           <button

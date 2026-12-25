@@ -90,7 +90,7 @@ describe('Edge Serverless Handler: /api/admin-delete-user', () => {
   it('should successfully delete target user via Admin Auth API when called by admin', async () => {
     let deletedUserId = '';
 
-    globalThis.fetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
       if (url.includes('/auth/v1/user')) {
         return Promise.resolve(new Response(JSON.stringify({ id: 'admin-user-id' }), { status: 200 }));
       }

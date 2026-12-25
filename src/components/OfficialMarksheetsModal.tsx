@@ -56,7 +56,7 @@ export const OfficialMarksheetsModal = ({ isOpen, onClose, initialSemester = 'al
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-base sm:text-xl font-black text-black">Official Result Marksheets Archive</h3>
-                    <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-400 rounded-full">
+                    <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-black uppercase px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-400 rounded-full">
                       <ShieldCheck size={12} /> Verified Documents
                     </span>
                   </div>
@@ -125,11 +125,11 @@ export const OfficialMarksheetsModal = ({ isOpen, onClose, initialSemester = 'al
                             {doc.code}
                           </span>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] font-bold text-gray-500">
+                            <span className="text-[11px] font-bold text-gray-500">
                               Sem {doc.semester}
                             </span>
                             <span
-                              className={`inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-md border ${
+                              className={`inline-flex items-center gap-1 text-[11px] font-black uppercase px-2 py-0.5 rounded-md border ${
                                 doc.fileType === 'pdf'
                                   ? 'bg-rose-100 text-rose-800 border-rose-300'
                                   : 'bg-emerald-100 text-emerald-800 border-emerald-300'

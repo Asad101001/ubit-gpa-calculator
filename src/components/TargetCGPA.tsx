@@ -267,7 +267,7 @@ export const TargetCGPA = ({ sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <h3 className="text-base sm:text-2xl font-black text-black tracking-tight">Target CGPA Advisor</h3>
-              <span className="bg-black text-white text-[10px] font-black px-2 py-0.5 rounded border border-black uppercase tracking-wider whitespace-nowrap">
+              <span className="bg-black text-white text-[11px] font-black px-2 py-0.5 rounded border border-black uppercase tracking-wider whitespace-nowrap">
                 Smart Engine
               </span>
             </div>
@@ -482,18 +482,18 @@ export const TargetCGPA = ({ sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem
                             <div>
                               <div className="flex items-center justify-between gap-1 mb-1.5">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="text-[10px] font-black bg-[#801618] text-white px-1.5 py-0.5 rounded border border-black">
+                                  <span className="text-[11px] font-black bg-[#801618] text-white px-1.5 py-0.5 rounded border border-black">
                                     {s.course.code}
                                   </span>
-                                  <span className="text-[10px] font-bold text-gray-600">{s.course.credits} Cr</span>
+                                  <span className="text-[11px] font-bold text-gray-600">{s.course.credits} Cr</span>
                                 </div>
                                 <div className="flex items-center gap-1">
-                                  <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${diffBadge.color}`}>
+                                  <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded border ${diffBadge.color}`}>
                                     {diffBadge.label}
                                   </span>
                                   <button
                                     onClick={() => toggleCourseExclusion(s.course.code)}
-                                    className="text-[9px] font-bold text-gray-500 hover:text-black underline pl-1"
+                                    className="text-[11px] font-bold text-gray-500 hover:text-black underline pl-1"
                                   >
                                     {isExcluded ? 'Enable' : 'Opt Out'}
                                   </button>
@@ -506,17 +506,17 @@ export const TargetCGPA = ({ sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem
 
                               <div className="grid grid-cols-2 gap-2 text-xs bg-gray-50 p-2 rounded-lg border border-gray-200 mb-2 font-mono">
                                 <div>
-                                  <span className="text-[9px] text-gray-500 block uppercase font-sans">Marks</span>
+                                  <span className="text-[11px] text-gray-500 block uppercase font-sans">Marks</span>
                                   <span className={getMarkColor(s.currentMark)}>{s.currentMark}</span> → <span className="font-black text-green-700">{s.suggestedMark}</span>
                                 </div>
                                 <div>
-                                  <span className="text-[9px] text-gray-500 block uppercase font-sans">Grade Point</span>
+                                  <span className="text-[11px] text-gray-500 block uppercase font-sans">Grade Point</span>
                                   <span className="text-gray-600">{s.currentGP.toFixed(1)}</span> → <span className="font-black text-green-700">{s.suggestedGP.toFixed(1)}</span>
                                 </div>
                               </div>
                             </div>
 
-                            <div className="flex items-center justify-between pt-1 border-t border-gray-200 text-[10px] font-bold">
+                            <div className="flex items-center justify-between pt-1 border-t border-gray-200 text-[11px] font-bold">
                               <span className="bg-green-100 text-green-800 px-1.5 py-0.5 rounded border border-green-300">
                                 +{s.marksNeeded} marks needed
                               </span>
@@ -574,7 +574,7 @@ export const TargetCGPA = ({ sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                       
                       <div className="p-3.5 bg-gray-50 rounded-xl border-2 border-black">
-                        <span className="text-[10px] font-black uppercase text-gray-600 tracking-wider block mb-1">Completed</span>
+                        <span className="text-[11px] font-black uppercase text-gray-600 tracking-wider block mb-1">Completed</span>
                         <p className="text-lg font-black text-black">{completedCredits} / {futureSemesterAnalysis.totalProgramCredits} Cr</p>
                         <p className="text-[11px] text-gray-600">Current CGPA: {currentCgpa}</p>
                       </div>
@@ -584,7 +584,7 @@ export const TargetCGPA = ({ sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem
                           ? 'bg-rose-100 border-black text-[#801618]'
                           : 'bg-red-100 border-red-500 text-red-900'
                       }`}>
-                        <span className="text-[10px] font-black uppercase tracking-wider block mb-1">Required Avg GPA</span>
+                        <span className="text-[11px] font-black uppercase tracking-wider block mb-1">Required Avg GPA</span>
                         <p className="text-2xl font-black">
                           {futureSemesterAnalysis.isPossible ? futureSemesterAnalysis.requiredAvgGpa.toFixed(2) : '4.00+ (Impossible)'}
                         </p>
@@ -592,7 +592,7 @@ export const TargetCGPA = ({ sem1Grades, sem2Grades, sem3Grades, sem4Grades, sem
                       </div>
 
                       <div className="p-3.5 bg-gray-50 rounded-xl border-2 border-black">
-                        <span className="text-[10px] font-black uppercase text-gray-600 tracking-wider block mb-1">Feasibility</span>
+                        <span className="text-[11px] font-black uppercase text-gray-600 tracking-wider block mb-1">Feasibility</span>
                         <p className="text-base font-black text-black">
                           {!futureSemesterAnalysis.isPossible ? '❌ Mathematically Unreachable' :
                             futureSemesterAnalysis.requiredAvgGpa <= currentVal ? '🟢 Very Comfortable' :

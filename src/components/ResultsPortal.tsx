@@ -55,13 +55,13 @@ const MarkBadge = ({ raw, compact = false }: { raw: unknown; compact?: boolean }
 };
 
 const HiddenTag = ({ label = 'Hidden' }: { label?: string }) => (
-  <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border bg-gray-100 text-gray-600 border-gray-300">
+  <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border bg-gray-100 text-gray-600 border-gray-300">
     <Lock size={9} /> {label}
   </span>
 );
 
 const OwnerTag = () => (
-  <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#801618] text-white border border-black">You</span>
+  <span className="text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#801618] text-white border border-black">You</span>
 );
 
 interface CardProps {
@@ -96,7 +96,7 @@ const StudentCard = ({ student, index, meta, view, courses, onOpen, onEdit }: Ca
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="font-mono text-[10px] font-black text-gray-500">#{index + 1}</span>
+            <span className="font-mono text-[11px] font-black text-gray-500">#{index + 1}</span>
             <h3 className="font-black text-sm text-black leading-tight truncate">{student['Name']}</h3>
             {isOwner && <OwnerTag />}
             {isHidden && <HiddenTag label={isOwner ? 'Private' : 'Hidden'} />}
@@ -111,7 +111,7 @@ const StudentCard = ({ student, index, meta, view, courses, onOpen, onEdit }: Ca
                 e.stopPropagation();
                 onEdit();
               }}
-              className="p-1 px-2 rounded-md bg-[#801618] text-white border border-black text-[10px] font-black inline-flex items-center gap-1 active:scale-95"
+              className="p-1 px-2 rounded-md bg-[#801618] text-white border border-black text-[11px] font-black inline-flex items-center gap-1 active:scale-95"
               aria-label="Edit your marks"
             >
               <Pencil size={10} strokeWidth={2.5} />
@@ -135,7 +135,7 @@ const StudentCard = ({ student, index, meta, view, courses, onOpen, onEdit }: Ca
         <div className="mt-2 grid grid-cols-3 gap-1">
           {courses.map(c => (
             <div key={c.id} className="px-1.5 py-1 rounded-md bg-gray-50 border border-black/25 flex items-center justify-between gap-1 min-w-0">
-              <span className="font-mono font-bold text-gray-500 text-[9px] uppercase truncate">{c.code.replace('CS-', '')}</span>
+              <span className="font-mono font-bold text-gray-500 text-[11px] uppercase truncate">{c.code.replace('CS-', '')}</span>
               <span className="shrink-0 text-xs font-black leading-none">
                 <MarkBadge raw={student[c.id]} compact />
               </span>
@@ -148,8 +148,8 @@ const StudentCard = ({ student, index, meta, view, courses, onOpen, onEdit }: Ca
             const t = semTheme(p.sem);
             return (
               <div key={p.sem} className={`px-1 py-0.5 rounded-md border border-black/30 flex items-center justify-center gap-1 min-w-0 ${t.chip}`}>
-                <span className="text-[9px] font-black uppercase">S{p.sem}</span>
-                <span className="font-mono font-black text-[10px]">
+                <span className="text-[11px] font-black uppercase">S{p.sem}</span>
+                <span className="font-mono font-black text-[11px]">
                   {p.announced}/{p.total}
                 </span>
               </div>
@@ -489,7 +489,7 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
                 <h4 className="text-sm font-black text-black">
                   Your seat: <span className="font-mono text-[#801618] break-all">{profile.seat_no}</span>
                 </h4>
-                <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-400">
+                <span className="px-2 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-400">
                   Signed in
                 </span>
               </div>

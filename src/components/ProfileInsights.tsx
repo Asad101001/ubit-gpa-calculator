@@ -18,7 +18,7 @@ const DeltaTag = ({ value, digits = 2 }: { value: number | null; digits?: number
   if (value === null) return null;
   if (value === 0) {
     return (
-      <span className="inline-flex items-center gap-0.5 text-[10px] font-black text-gray-500">
+      <span className="inline-flex items-center gap-0.5 text-[11px] font-black text-gray-500">
         <Minus size={10} /> 0.{'0'.repeat(digits)}
       </span>
     );
@@ -26,7 +26,7 @@ const DeltaTag = ({ value, digits = 2 }: { value: number | null; digits?: number
   const up = value > 0;
   const Icon = up ? TrendingUp : TrendingDown;
   return (
-    <span className={`inline-flex items-center gap-0.5 text-[10px] font-black ${up ? 'text-green-600' : 'text-red-600'}`}>
+    <span className={`inline-flex items-center gap-0.5 text-[11px] font-black ${up ? 'text-green-600' : 'text-red-600'}`}>
       <Icon size={11} /> {up ? '+' : ''}{value.toFixed(digits)}
     </span>
   );
@@ -52,12 +52,12 @@ const StatCard = ({
   >
     <div className="flex items-center gap-1.5 mb-2">
       <Icon size={13} strokeWidth={2.5} className={highlight ? 'text-white' : 'text-[#801618]'} />
-      <span className={`text-[10px] font-black uppercase tracking-wider ${highlight ? 'text-white/90' : 'text-textMuted'}`}>
+      <span className={`text-[11px] font-black uppercase tracking-wider ${highlight ? 'text-white/90' : 'text-textMuted'}`}>
         {label}
       </span>
     </div>
     <div className="text-2xl sm:text-3xl font-black font-mono tracking-tight leading-none">{value}</div>
-    {sub && <div className={`mt-1.5 text-[10px] font-bold ${highlight ? 'text-white/80' : 'text-textMuted'}`}>{sub}</div>}
+    {sub && <div className={`mt-1.5 text-[11px] font-bold ${highlight ? 'text-white/80' : 'text-textMuted'}`}>{sub}</div>}
   </div>
 );
 
@@ -123,7 +123,7 @@ export const ProfileInsights = ({ marks }: { marks: MarksRecord | null }) => {
         <div className="bg-surface border-2 border-black rounded-sm p-4 shadow-[3px_3px_0px_0px_#801618]">
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-xs font-black uppercase tracking-wider text-textMain">Semester Trend</h4>
-            <div className="flex items-center gap-3 text-[10px] font-black uppercase">
+            <div className="flex items-center gap-3 text-[11px] font-black uppercase">
               <span className="flex items-center gap-1"><span className="w-3 h-0.5 bg-[#801618]" />SGPA</span>
               <span className="flex items-center gap-1"><span className="w-3 h-0.5 bg-gray-800" />CGPA</span>
             </div>
@@ -157,22 +157,22 @@ export const ProfileInsights = ({ marks }: { marks: MarksRecord | null }) => {
           </div>
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div className="p-3 bg-white border-2 border-black rounded-sm">
-              <div className="text-[10px] font-black uppercase text-textMuted">Final CGPA range</div>
+              <div className="text-[11px] font-black uppercase text-textMuted">Final CGPA range</div>
               <div className="font-mono font-black text-lg">
                 {projection.floorCgpa.toFixed(3)} – {projection.ceilingCgpa.toFixed(3)}
               </div>
-              <div className="text-[10px] font-bold text-textMuted">now {projection.currentCgpa.toFixed(3)}</div>
+              <div className="text-[11px] font-bold text-textMuted">now {projection.currentCgpa.toFixed(3)}</div>
             </div>
             <div className="p-3 bg-white border-2 border-black rounded-sm">
-              <div className="text-[10px] font-black uppercase text-textMuted">Final SGPA range</div>
+              <div className="text-[11px] font-black uppercase text-textMuted">Final SGPA range</div>
               <div className="font-mono font-black text-lg">
                 {projection.floorSgpa.toFixed(2)} – {projection.ceilingSgpa.toFixed(2)}
               </div>
-              <div className="text-[10px] font-bold text-textMuted">now {formatGpa(projection.currentSgpa)}</div>
+              <div className="text-[11px] font-bold text-textMuted">now {formatGpa(projection.currentSgpa)}</div>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-black uppercase text-textMuted">Target CGPA</span>
+            <span className="text-[11px] font-black uppercase text-textMuted">Target CGPA</span>
             {TARGETS.map(t => (
               <button
                 key={t}
@@ -190,7 +190,7 @@ export const ProfileInsights = ({ marks }: { marks: MarksRecord | null }) => {
               {need?.status === 'needed' && `Need an average grade point of ${need.avgGp.toFixed(2)} across the pending courses.`}
             </span>
           </div>
-          <div className="mt-2 text-[10px] font-bold text-textMuted">
+          <div className="mt-2 text-[11px] font-bold text-textMuted">
             Range assumes pending courses land between a bare pass (50) and a full 4.0.
           </div>
         </div>

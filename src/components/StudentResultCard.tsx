@@ -257,16 +257,16 @@ export const StudentResultCard = ({
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="space-y-4 min-w-0">
       <div className="bg-white rounded-2xl p-4 sm:p-7 border-2 border-black shadow-[4px_4px_0px_0px_#000]">
         <div className="flex flex-wrap items-center gap-1.5 mb-2.5 pr-10 sm:pr-0">
-          <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[#801618] text-white border border-black">
+          <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[#801618] text-white border border-black">
             Student Record
           </span>
           {isHidden && (
-            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-400 inline-flex items-center gap-1">
+            <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-400 inline-flex items-center gap-1">
               <Lock size={10} /> Marks Hidden
             </span>
           )}
           {canEdit && (
-            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-green-100 text-green-800 border border-green-400">
+            <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-green-100 text-green-800 border border-green-400">
               {isAdmin ? 'Admin Mode' : 'Your Account'}
             </span>
           )}
@@ -400,7 +400,7 @@ export const StudentResultCard = ({
                 <span className={`w-2.5 h-2.5 rounded-sm shrink-0 ${theme.bar}`} />
                 <h3 className="text-sm font-black uppercase tracking-wider text-black truncate">Semester {sem}</h3>
               </div>
-              <span className={`shrink-0 text-[10px] font-black px-2 py-0.5 rounded border ${theme.chip}`}>
+              <span className={`shrink-0 text-[11px] font-black px-2 py-0.5 rounded border ${theme.chip}`}>
                 {canViewMarks ? `${progress.announced}/${progress.total} announced` : 'Private'}
               </span>
             </div>
@@ -469,11 +469,11 @@ export const StudentResultCard = ({
                   <form onSubmit={handleReportSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-surfaceHighlight/60 rounded-xl border border-black/10">
                       <div className="min-w-0">
-                        <span className="text-[10px] font-bold text-textMuted uppercase tracking-wider block mb-0.5">Name</span>
+                        <span className="text-[11px] font-bold text-textMuted uppercase tracking-wider block mb-0.5">Name</span>
                         <span className="text-sm font-semibold text-textMain break-words">{student['Name']}</span>
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[10px] font-bold text-textMuted uppercase tracking-wider block mb-0.5">Seat No</span>
+                        <span className="text-[11px] font-bold text-textMuted uppercase tracking-wider block mb-0.5">Seat No</span>
                         <span className="text-sm font-bold text-textMain font-mono break-all">{student['Seat No']}</span>
                       </div>
                     </div>

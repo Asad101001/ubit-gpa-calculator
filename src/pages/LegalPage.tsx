@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, FileText, ShieldCheck, BookOpen } from 'lucide-react';
 import { TermsPage } from './TermsPage';
 import { PrivacyPage } from './PrivacyPage';
@@ -11,10 +11,11 @@ interface LegalPageProps {
 
 export const LegalPage = ({ initialSubTab = 'terms', onBack }: LegalPageProps) => {
   const [subTab, setSubTab] = useState<'terms' | 'privacy' | 'grading'>(initialSubTab);
-
-  useEffect(() => {
+  const [prevInitial, setPrevInitial] = useState(initialSubTab);
+  if (initialSubTab !== prevInitial) {
+    setPrevInitial(initialSubTab);
     setSubTab(initialSubTab);
-  }, [initialSubTab]);
+  }
 
   return (
     <div className="space-y-4 sm:space-y-6">

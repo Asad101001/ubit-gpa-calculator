@@ -64,7 +64,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
 
             <div className="relative bg-gradient-to-t from-black/95 via-black/60 to-black/15 flex items-end p-4 pt-20 sm:p-8 sm:pt-28 min-h-[15rem] sm:min-h-[20rem] md:min-h-[22rem]">
               <div className="text-left max-w-3xl w-full">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#801618] text-white border-2 border-black font-black text-[10px] sm:text-xs tracking-wider uppercase mb-2 shadow-[1.5px_1.5px_0px_0px_#000]">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#801618] text-white border-2 border-black font-black text-[11px] sm:text-xs tracking-wider uppercase mb-2 shadow-[1.5px_1.5px_0px_0px_#000]">
                   <BookOpen size={11} strokeWidth={2.5} />
                   Department of Computer Science · University of Karachi
                 </span>
@@ -173,7 +173,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                       <div className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-[#801618] border-2 border-black text-white group-hover:scale-105 transition-transform shadow-[1.5px_1.5px_0px_0px_#000]">
                         <IconComp size={16} className="sm:w-[18px] sm:h-[18px]" strokeWidth={2.5} />
                       </div>
-                      <span className="hidden sm:inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-gray-100 border border-black text-black">
+                      <span className="hidden sm:inline-block text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-gray-100 border border-black text-black">
                         {card.badge}
                       </span>
                     </div>
@@ -204,7 +204,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                 Department Records & Gazettes
               </h2>
             </div>
-            <span className="text-[10px] font-mono font-bold text-gray-500 uppercase hidden sm:inline">
+            <span className="text-[11px] font-mono font-bold text-gray-500 uppercase hidden sm:inline">
               Physical Marksheet Scans (PDF)
             </span>
           </div>
@@ -219,7 +219,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                   <h3 className="text-base sm:text-xl font-black text-black">
                     Physical University Marksheets (PDF Archive)
                   </h3>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#801618] text-white border border-black uppercase">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#801618] text-white border border-black uppercase">
                     Sem 1 – {Math.max(...OFFICIAL_MARKSHEETS.map(m => m.semester))} Scans
                   </span>
                 </div>

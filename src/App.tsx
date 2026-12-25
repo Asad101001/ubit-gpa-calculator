@@ -207,10 +207,20 @@ function App() {
   };
 
   useEffect(() => {
-    if (currentView === 'calculator') {
-      fetchLeaderboard();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (currentView !== 'calculator') return;
+    let active = true;
+    fetch('/api/leaderboard')
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Failed to fetch leaderboard from Edge Cache'))))
+      .then((data) => {
+        if (active) setLeaderboardData(data);
+      })
+      .catch((e) => console.error(e))
+      .finally(() => {
+        if (active) setIsLeaderboardLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [currentView]);
 
   const calculateGPA = (courses: typeof SEM1_COURSES, grades: Record<string, number | ''>) => {
@@ -274,7 +284,7 @@ function App() {
       gpa3: s3Calc.gpa.toFixed(2),
       gpa4: s4Calc.gpa.toFixed(2),
       gpa5: s5Calc.gpa.toFixed(2),
-      cgpa: cgpaCalc.toFixed(3),
+      cgpa: validCredits > 0 ? cgpaCalc.toFixed(3) : '—',
       bestCourse: best,
       worstCourse: worst,
     };
@@ -332,7 +342,7 @@ function App() {
 
   const handleLeaderboardSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!submitName.trim() || Number(cgpa) <= 0) {
+    if (!submitName.trim() || !Number.isFinite(Number(cgpa)) || Number(cgpa) <= 0) {
       toast.error('Please enter a valid name and calculate your CGPA first.');
       return;
     }

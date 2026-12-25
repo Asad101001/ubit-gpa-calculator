@@ -67,7 +67,7 @@ export const PrivacyPage = ({ onBack, embedded = false }: PrivacyPageProps) => {
               </p>
             </div>
           </div>
-          <span className="self-start sm:self-center text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white border-2 border-black text-black shrink-0">
+          <span className="self-start sm:self-center text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white border-2 border-black text-black shrink-0">
             Updated Dec 2026
           </span>
         </div>
