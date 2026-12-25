@@ -108,6 +108,24 @@ export default async function handler(req: Request) {
       if (!updateResultsRes.ok) {
         console.warn('Could not sync student_results.is_hidden:', await updateResultsRes.text());
       }
+
+      // Remove public leaderboard entry when hiding results
+      if (!show_results_publicly) {
+        const delLbRes = await fetch(
+          `${supabaseUrl}/rest/v1/leaderboard?seat_no=eq.${encodeURIComponent(seatNo)}`,
+          {
+            method: 'DELETE',
+            headers: {
+              'apikey': serviceKey,
+              'Authorization': `Bearer ${serviceKey}`,
+              'Prefer': 'return=minimal',
+            },
+          }
+        );
+        if (!delLbRes.ok) {
+          console.warn('Could not remove leaderboard row on hide:', await delLbRes.text());
+        }
+      }
     }
 
     return new Response(JSON.stringify({ success: true, show_results_publicly }), {

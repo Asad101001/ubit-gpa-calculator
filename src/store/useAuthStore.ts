@@ -133,9 +133,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           show_results_publicly: true,
         });
 
-        if (profileError && !profileError.message.includes('duplicate key')) {
-          console.error('Profile creation error:', profileError);
-          return { error: 'Account created, but failed to link seat number. You can link it later in your profile.' };
+        if (profileError) {
+          if (profileError.message.includes('duplicate key') && profileError.message.includes('seat_no')) {
+            return { error: 'That seat number is already linked to another account. Contact an admin if you think this is a mistake.' };
+          }
+          if (!profileError.message.includes('duplicate key')) {
+            console.error('Profile creation error:', profileError);
+            return { error: 'Account created, but failed to link seat number. You can link it later in your profile.' };
+          }
         }
       }
 

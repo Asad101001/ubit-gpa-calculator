@@ -71,6 +71,7 @@ export default async function handler(req: Request) {
     // Optionally identify authenticated caller so an owner or admin can view their own hidden marks
     let callerSeatNo: string | null = null;
     let callerIsAdmin = false;
+    let callerIsVerified = false;
     const authHeader = req.headers.get('authorization');
 
     if (authHeader && authHeader.toLowerCase().startsWith('bearer ')) {
@@ -86,7 +87,7 @@ export default async function handler(req: Request) {
         const user = await userRes.json().catch(() => null);
         if (user?.id) {
           const callerProfileRes = await fetch(
-            `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=seat_no,is_admin`,
+            `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=seat_no,is_admin,is_verified`,
             {
               headers: {
                 'apikey': serviceKey,
@@ -102,6 +103,7 @@ export default async function handler(req: Request) {
                 ? String(callerProfiles[0].seat_no).toUpperCase().trim()
                 : null;
               callerIsAdmin = !!callerProfiles[0].is_admin;
+              callerIsVerified = !!callerProfiles[0].is_verified;
             }
           }
         }
@@ -126,23 +128,25 @@ export default async function handler(req: Request) {
     if (!resultsRes.ok) {
       throw new Error('Failed to fetch results from database');
     }
+    // Fail closed: if privacy visibility preferences cannot be read, do NOT serve potentially leaked marks
+    if (!profilesRes || !profilesRes.ok) {
+      throw new Error('Failed to verify privacy settings');
+    }
 
     const data = await resultsRes.json();
     const profileVisibilityMap = new Map<string, boolean>();
-
-    if (profilesRes && profilesRes.ok) {
-      const allProfiles = await profilesRes.json().catch(() => []);
-      if (Array.isArray(allProfiles)) {
-        allProfiles.forEach((p: any) => {
-          if (p.seat_no) {
-            profileVisibilityMap.set(
-              String(p.seat_no).toUpperCase().trim(),
-              !!p.show_results_publicly
-            );
-          }
-        });
-      }
+    const allProfiles = await profilesRes.json();
+    if (!Array.isArray(allProfiles)) {
+      throw new Error('Invalid privacy settings payload');
     }
+    allProfiles.forEach((p: any) => {
+      if (p.seat_no) {
+        profileVisibilityMap.set(
+          String(p.seat_no).toUpperCase().trim(),
+          !!p.show_results_publicly
+        );
+      }
+    });
 
     // Filter strictly to Section A roster and STRIP marks server-side when hidden
     const sectionAData = data
@@ -157,7 +161,8 @@ export default async function handler(req: Request) {
           isHidden = !profileVisibilityMap.get(seatNo);
         }
 
-        const isAuthorized = callerIsAdmin || (callerSeatNo !== null && callerSeatNo === seatNo);
+        // Require verified account for owner access to hidden marks (admins always allowed)
+        const isAuthorized = callerIsAdmin || (callerIsVerified && callerSeatNo !== null && callerSeatNo === seatNo);
 
         if (isHidden && !isAuthorized) {
           return stripMarks(row);
@@ -174,7 +179,7 @@ export default async function handler(req: Request) {
         // Never cache authenticated/personalized responses on a shared CDN
         'Cache-Control': isPersonalized
           ? 'private, no-store'
-          : 'public, s-maxage=60, stale-while-revalidate=300',
+          : 'public, s-maxage=30, stale-while-revalidate=60',
         'Vary': 'Authorization',
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, OPTIONS',

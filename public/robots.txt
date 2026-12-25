@@ -8,7 +8,8 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /*.json$
-Allow: /fallback-results.json
+Disallow: /fallback-results.json
+Disallow: /results/
 
 # Crawl delay for respectful bots
 Crawl-delay: 5

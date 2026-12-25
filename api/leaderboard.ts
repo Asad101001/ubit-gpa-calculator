@@ -22,6 +22,11 @@ export default async function handler(req: Request) {
 
   const supabaseUrl = (globalThis as any).process?.env?.VITE_SUPABASE_URL ?? '';
   const supabaseKey = (globalThis as any).process?.env?.VITE_SUPABASE_ANON_KEY ?? '';
+  const rawServiceKey = (globalThis as any).process?.env?.SUPABASE_SERVICE_ROLE_KEY;
+  if (!rawServiceKey) {
+    console.warn('[api/leaderboard] SUPABASE_SERVICE_ROLE_KEY missing; falling back to anon key.');
+  }
+  const readKey = rawServiceKey || supabaseKey;
 
   try {
     // Select explicit public columns ONLY — never return ip_address or private fields
@@ -29,8 +34,8 @@ export default async function handler(req: Request) {
       `${supabaseUrl}/rest/v1/leaderboard?select=${PUBLIC_LEADERBOARD_COLUMNS}&order=cgpa.desc.nullslast`,
       {
         headers: {
-          'apikey': supabaseKey,
-          'Authorization': `Bearer ${supabaseKey}`,
+          'apikey': readKey,
+          'Authorization': `Bearer ${readKey}`,
         },
       }
     );

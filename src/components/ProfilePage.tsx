@@ -181,26 +181,17 @@ export const ProfilePage = () => {
     }
 
     try {
-      // 1. Direct Supabase update (fast and works locally in Vite and in prod)
-      const { error: sbError } = await supabase
-        .from('student_results')
-        .update({ [cleanKey]: numVal })
-        .eq('seat_no', targetSeatNo);
-
-      if (!sbError) {
-        toast.success(numVal !== null ? 'Mark updated!' : 'Mark cleared / set to pending');
-        setStudentData(prev => prev ? { ...prev, [cleanKey]: numVal } : prev);
-        setEditingMark(null);
-        setEditValue('');
-        setIsSavingMark(false);
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        toast.error('Your session expired. Please sign in again.');
         return;
       }
-
-      // 2. Serverless API endpoint fallback
-      const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch('/api/update-marks', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session?.access_token}` },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+        },
         body: JSON.stringify({ seat_no: targetSeatNo, subject_id: subjectId, marks: numVal }),
       });
       if (res.ok) {
@@ -210,7 +201,7 @@ export const ProfilePage = () => {
         setEditValue('');
       } else {
         const d = await res.json().catch(() => ({}));
-        toast.error(d.error || sbError?.message || 'Failed to update.');
+        toast.error(d.error || 'Failed to update.');
       }
     } catch (e: any) {
       toast.error(e?.message || 'Network error.');

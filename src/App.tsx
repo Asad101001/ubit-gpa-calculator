@@ -45,7 +45,7 @@ function App() {
   const [currentView, setCurrentView] = useState<ViewType>(() => {
 
     const hash = window.location.hash;
-    if (hash === '#calculator') return 'calculator';
+    if (hash === '#calculator' || hash === '#leaderboard') return 'calculator';
     if (hash === '#results') return 'results';
     if (hash === '#profile') return 'profile';
     if (hash === '#terms') return 'terms';
@@ -66,6 +66,11 @@ function App() {
     const handleHashChange = () => {
       const hash = window.location.hash;
       if (hash === '#calculator') setCurrentView('calculator');
+      else if (hash === '#leaderboard') {
+        setCurrentView('calculator');
+        setTimeout(() => document.getElementById('leaderboard')?.scrollIntoView({ behavior: 'smooth' }), 150);
+        return;
+      }
       else if (hash === '#results') setCurrentView('results');
       else if (hash === '#profile') setCurrentView('profile');
       else if (hash === '#terms') setCurrentView('terms');

@@ -172,7 +172,7 @@ export default async function handler(req: Request) {
 
     // ── 3. Verify linked seat number on the user's profile ──────────────────
     const profileRes = await fetch(
-      `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=seat_no`,
+      `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=seat_no,is_verified,is_admin`,
       { headers: { 'apikey': serviceKey, 'Authorization': `Bearer ${serviceKey}` } }
     );
 
@@ -184,8 +184,15 @@ export default async function handler(req: Request) {
     }
 
     const profiles = await profileRes.json();
-    const seatNo = profiles?.[0]?.seat_no
-      ? String(profiles[0].seat_no).toUpperCase().trim()
+    const profile = profiles?.[0];
+    if (!profile?.is_verified && !profile?.is_admin) {
+      return new Response(JSON.stringify({ error: 'Your account must be verified by an admin before submitting to the leaderboard.' }), {
+        status: 403,
+        headers: CORS_HEADERS,
+      });
+    }
+    const seatNo = profile?.seat_no
+      ? String(profile.seat_no).toUpperCase().trim()
       : null;
 
     if (!seatNo) {
