@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, FileText, Download, ExternalLink, Search, FileSpreadsheet, ShieldCheck } from 'lucide-react';
 import { OFFICIAL_MARKSHEETS, type MarksheetDocument } from '../lib/resultsArchive';
@@ -13,7 +13,14 @@ interface Props {
 export const OfficialMarksheetsModal = ({ isOpen, onClose, initialSemester = 'all' }: Props) => {
   const [selectedSem, setSelectedSem] = useState<number | 'all'>(initialSemester);
   const [search, setSearch] = useState('');
+  const listRef = useRef<HTMLDivElement>(null);
   useEscapeKey(isOpen, onClose);
+
+  useEffect(() => {
+    if (isOpen && listRef.current) {
+      listRef.current.scrollTop = 0;
+    }
+  }, [isOpen, selectedSem]);
 
   const filteredDocs = OFFICIAL_MARKSHEETS.filter((doc: MarksheetDocument) => {
     if (selectedSem !== 'all' && doc.semester !== selectedSem) return false;
@@ -122,7 +129,7 @@ export const OfficialMarksheetsModal = ({ isOpen, onClose, initialSemester = 'al
             </div>
 
             {/* Document Cards List */}
-            <div className="p-4 sm:p-6 overflow-y-auto space-y-3 flex-1">
+            <div ref={listRef} className="p-4 sm:p-6 overflow-y-auto space-y-3 flex-1">
               {filteredDocs.length === 0 ? (
                 <div className="text-center py-12">
                   <p className="text-gray-500 font-bold text-sm">No marksheets found matching your filter.</p>

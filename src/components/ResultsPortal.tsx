@@ -120,9 +120,9 @@ const StudentCard = ({ student, index, meta, view, courses, onOpen, onEdit }: Ca
           )}
           {view.kind === 'subject' && canViewMarks ? (
             <MarkBadge raw={student[view.course.id]} />
-          ) : (
+          ) : canViewMarks ? (
             <span className="text-[#801618] font-black text-sm leading-none" aria-hidden="true">→</span>
-          )}
+          ) : null}
         </div>
       </div>
 
