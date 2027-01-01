@@ -17,7 +17,7 @@ Results/
 ├── 1st Semester/
 │   ├── CS-353 Introduction to Information and Communication Technology [Mr. Zaeem Tariq].pdf
 │   ├── CS-355 Calculus and Analytical Geometry [Mr. M. Aslam].pdf
-│   ├── CS-357 Applied Physics [Ms. Farheen Shafiq].xlsx
+│   ├── CS-357_Applied_Physics_Ms_Farheen_Shafiq.pdf
 │   ├── CS-359 Functional English [Ms. Ayesha Khwaja & Muhammad Qasim].pdf
 │   └── CS-361 Islamic Studies [Dr. Waqar Hussain].pdf
 ├── 2nd Semester/
@@ -46,7 +46,7 @@ Results/
 | :--- | :--- | :--- | :---: |
 | **CS-353** | Introduction to Information & Communication Technology | Mr. Zaeem Tariq | PDF |
 | **CS-355** | Calculus & Analytical Geometry | Mr. M. Aslam | PDF |
-| **CS-357** | Applied Physics | Ms. Farheen Shafiq | XLSX |
+| **CS-357** | Applied Physics | Ms. Farheen Shafiq | PDF |
 | **CS-359** | Functional English | Ms. Ayesha Khwaja & Muhammad Qasim | PDF |
 | **CS-361** | Islamic Studies | Dr. Waqar Hussain | PDF |
 
