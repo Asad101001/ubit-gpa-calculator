@@ -470,7 +470,9 @@ export const ResultsPortal = ({ onPrefill }: ResultsPortalProps) => {
             <div className="min-w-0">
               <h4 className="text-sm font-black text-black">Student privacy</h4>
               <p className="text-xs text-gray-600 font-medium leading-snug mt-0.5">
-                Sign in and turn off “Privacy & Results Visibility” in your Profile to hide your marks.
+                {user && profile
+                  ? "Manage “Privacy & Results Visibility” in your Profile to hide or show your marks."
+                  : "Sign in and turn off “Privacy & Results Visibility” in your Profile to hide your marks."}
               </p>
             </div>
           </div>

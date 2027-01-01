@@ -652,7 +652,7 @@ export const ProfilePage = () => {
                     }}>
                       <input
                         type="text"
-                        placeholder="e.g. CS-123456"
+                        placeholder="e.g. B24110006087"
                         value={adminCustomSeatInput}
                         onChange={e => setAdminCustomSeatInput(e.target.value)}
                         className="flex-1 px-3 py-1.5 bg-surface text-xs text-textMain border border-border rounded-sm focus:outline-none focus:border-brand-500 font-mono uppercase"
@@ -754,7 +754,17 @@ export const ProfilePage = () => {
                               <div className="min-w-0">
                                 <span className="font-mono font-bold text-textMain">{log.target_seat_no}</span>
                                 <span className="text-textMuted"> · {log.is_admin_action ? 'Admin' : 'Owner'} ({log.actor_email || 'unknown'})</span>
-                                <div className="font-mono text-textMuted truncate">{JSON.stringify(log.changes)}</div>
+                                <div className="font-mono text-textMuted truncate">
+                                  {log.changes && typeof log.changes === 'object'
+                                    ? Object.entries(log.changes)
+                                        .map(([k, v]) => {
+                                          const meta = SUBJECTS_META.find(s => s.id === k);
+                                          const label = meta ? `${meta.code} (${meta.name})` : k.toUpperCase();
+                                          return `${label} → ${v === null || v === '' ? 'Pending' : String(v)}`;
+                                        })
+                                        .join(' · ')
+                                    : String(log.changes ?? '')}
+                                </div>
                               </div>
                               <span className="text-textMuted shrink-0">
                                 {new Date(log.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}

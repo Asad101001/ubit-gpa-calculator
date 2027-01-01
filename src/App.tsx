@@ -88,30 +88,21 @@ function App() {
 
   useEffect(() => {
     if (currentView !== 'calculator') return;
-    // PERF FIX: activeSection MUST NOT be in the dep array.
-    // It causes the observer to disconnect/reconnect on every scroll, creating jank.
-    // We read the latest value via a ref inside the callback instead.
-    const activeSectionRef = { current: activeSection };
-    const observer = new IntersectionObserver(
-      (entries) => {
-        let maxRatio = 0;
-        let activeId = activeSectionRef.current;
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.intersectionRatio > maxRatio) {
-            maxRatio = entry.intersectionRatio;
-            activeId = entry.target.id;
-          }
-        });
-        if (maxRatio > 0) setActiveSection(activeId);
-      },
-      { rootMargin: '-20% 0px -40% 0px', threshold: [0.1, 0.5] }
-    );
-
-    const sections = ['calculator', 'target-advisor', 'analytics', 'leaderboard']
-      .map(id => document.getElementById(id));
-    sections.forEach(s => s && observer.observe(s));
-    return () => observer.disconnect();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    const ids = ['calculator', 'target-advisor', 'analytics', 'leaderboard'];
+    const handleScroll = () => {
+      const probeY = window.scrollY + 160;
+      let current = 'calculator';
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= probeY) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
   }, [currentView]);
 
   const navigateTo = (view: ViewType) => {
