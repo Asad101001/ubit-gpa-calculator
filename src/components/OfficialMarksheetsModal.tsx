@@ -44,6 +44,9 @@ export const OfficialMarksheetsModal = ({ isOpen, onClose, initialSemester = 'al
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 20 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="marksheets-modal-title"
             className="w-full max-w-4xl bg-white border-2 border-black rounded-[2rem] shadow-[8px_8px_0px_0px_#000] overflow-hidden my-auto max-h-[90vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
@@ -55,7 +58,7 @@ export const OfficialMarksheetsModal = ({ isOpen, onClose, initialSemester = 'al
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base sm:text-xl font-black text-black">Official Result Marksheets Archive</h3>
+                    <h3 id="marksheets-modal-title" className="text-base sm:text-xl font-black text-black">Official Result Marksheets Archive</h3>
                     <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-black uppercase px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-400 rounded-full">
                       <ShieldCheck size={12} /> Verified Documents
                     </span>
@@ -88,7 +91,9 @@ export const OfficialMarksheetsModal = ({ isOpen, onClose, initialSemester = 'al
                         : 'bg-white text-black hover:bg-gray-100'
                     }`}
                   >
-                    {sem === 'all' ? 'All Semesters' : `Semester ${sem}`}
+                    {sem === 'all'
+                      ? `All (${OFFICIAL_MARKSHEETS.length})`
+                      : `Sem ${sem} (${OFFICIAL_MARKSHEETS.filter((d) => d.semester === sem).length})`}
                   </button>
                 ))}
               </div>
@@ -98,10 +103,21 @@ export const OfficialMarksheetsModal = ({ isOpen, onClose, initialSemester = 'al
                 <input
                   type="text"
                   placeholder="Filter by course or teacher..."
+                  aria-label="Filter marksheets by course or teacher"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs font-semibold bg-white border-2 border-black rounded-xl outline-none focus:ring-2 focus:ring-[#801618] shadow-[1px_1px_0px_0px_#000]"
+                  className="w-full pl-9 pr-8 py-2 text-xs font-semibold bg-white border-2 border-black rounded-xl outline-none focus:ring-2 focus:ring-[#801618] shadow-[1px_1px_0px_0px_#000]"
                 />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch('')}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-black p-0.5"
+                  >
+                    <X size={13} strokeWidth={2.5} />
+                  </button>
+                )}
               </div>
             </div>
 
@@ -171,6 +187,7 @@ export const OfficialMarksheetsModal = ({ isOpen, onClose, initialSemester = 'al
                         <a
                           href={doc.url}
                           download
+                          aria-label={`Download ${doc.code} ${doc.title}`}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-gray-100 text-black font-black text-xs rounded-xl border border-black shadow-[2px_2px_0px_0px_#000] transition-colors"
                           title="Download copy"
                         >
@@ -186,7 +203,9 @@ export const OfficialMarksheetsModal = ({ isOpen, onClose, initialSemester = 'al
             {/* Footer Notice */}
             <div className="p-3.5 bg-gray-50 border-t-2 border-black flex flex-col sm:flex-row items-center justify-between text-[11px] text-gray-500 font-medium shrink-0 gap-2">
               <span>Source: Official Department of Computer Science (UBIT) marksheets.</span>
-              <span className="font-mono text-black font-bold">16 Documents Available</span>
+              <span className="font-mono text-black font-bold">
+                Showing {filteredDocs.length} of {OFFICIAL_MARKSHEETS.length} {OFFICIAL_MARKSHEETS.length === 1 ? 'Document' : 'Documents'}
+              </span>
             </div>
           </motion.div>
         </motion.div>

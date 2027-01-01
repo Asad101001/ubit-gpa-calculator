@@ -8,6 +8,11 @@ export default defineConfig({
     // Target modern browsers — eliminates polyfill bloat for ~15% smaller bundles
     target: 'es2020',
     chunkSizeWarningLimit: 600,
+    modulePreload: {
+      resolveDependencies(_filename, deps) {
+        return deps.filter((dep) => !dep.includes('vendor-pdf') && !dep.includes('vendor-charts'));
+      },
+    },
     rollupOptions: {
       output: {
         manualChunks(id) {

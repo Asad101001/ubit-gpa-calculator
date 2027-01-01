@@ -18,17 +18,9 @@ interface HomePageProps {
   hasGrades?: boolean;
 }
 
-export const HomePage = ({ navigateTo }: HomePageProps) => {
+export const HomePage = ({ navigateTo, cgpa, hasGrades }: HomePageProps) => {
   const { user, profile, openAuthModal } = useAuthStore();
   const [isMarksheetsModalOpen, setIsMarksheetsModalOpen] = useState(false);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: { staggerChildren: 0.08, delayChildren: 0.1 }
-    }
-  };
 
   const itemVariants = {
     hidden: { opacity: 0, y: 16 },
@@ -42,12 +34,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
         onClose={() => setIsMarksheetsModalOpen(false)}
       />
 
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="show"
-        className="space-y-6 sm:space-y-12 pb-8"
-      >
+      <div className="space-y-6 sm:space-y-12 pb-8">
         {/* ── 1. HERO SECTION (Unblocked initial paint for instant LCP) ── */}
         <section className="relative">
           <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-black shadow-[6px_6px_0px_0px_#000000] bg-surface group">
@@ -109,8 +96,31 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
           </div>
         </section>
 
+        {/* ── RESUME BANNER (for returning students with saved grades) ── */}
+        {hasGrades && Number(cgpa) > 0 && (
+          <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-black text-white border-2 border-black shadow-[4px_4px_0px_0px_#801618] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="px-2.5 py-1.5 rounded-lg bg-[#E6B400] text-black border-2 border-black font-mono font-black text-sm sm:text-base leading-none shrink-0">
+                {cgpa}
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-black uppercase tracking-wider text-[#E6B400]">Saved Progress Found</p>
+                <p className="text-xs sm:text-sm font-bold text-gray-100 truncate">Your calculated CGPA is saved on this device.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigateTo('calculator')}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#801618] hover:bg-[#9b1b1e] text-white border-2 border-white/20 font-black text-xs shrink-0 transition-colors"
+            >
+              <span>Resume Calculator</span>
+              <ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {/* ── 2. FOUR MAIN MODULE CARDS ── */}
-        <motion.section variants={itemVariants} className="space-y-3">
+        <motion.section variants={itemVariants} initial="hidden" animate="show" className="space-y-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#801618]" />
             <h2 className="text-xs font-black font-mono uppercase tracking-wider text-textMuted">
@@ -142,7 +152,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                 id: 'target',
                 title: 'Target CGPA Advisor',
                 desc: 'Simulate target GPAs, determine required improvement scores, and plan future semester targets.',
-                action: () => navigateTo('calculator'),
+                action: () => { window.location.hash = 'target-advisor'; },
                 btnText: 'Simulate Target',
                 icon: Target,
                 badge: 'Smart Roadmap'
@@ -165,10 +175,11 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
             ].map((card) => {
               const IconComp = card.icon;
               return (
-                <div
+                <button
+                  type="button"
                   key={card.id}
                   onClick={card.action}
-                  className="group p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-surface border-2 border-black shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000] hover:shadow-[1.5px_1.5px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer flex flex-col justify-between"
+                  className="group w-full text-left p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-surface border-2 border-black shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000] hover:shadow-[1.5px_1.5px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-1 mb-2.5 sm:mb-3">
@@ -187,18 +198,18 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
                     </p>
                   </div>
 
-                  <div className="mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t-2 border-black/15 flex items-center justify-between text-[11px] sm:text-xs font-black text-black">
+                  <div className="mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t-2 border-black/15 w-full flex items-center justify-between text-[11px] sm:text-xs font-black text-black">
                     <span className="truncate">{card.btnText}</span>
-                    <ArrowRight size={13} className="shrink-0 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight size={13} className="shrink-0 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
         </motion.section>
 
         {/* ── 3. OFFICIAL UNIVERSITY MARKSHEET ARCHIVE FEATURE ── */}
-        <motion.section variants={itemVariants} className="space-y-3">
+        <motion.section variants={itemVariants} initial="hidden" animate="show" className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-500" />
@@ -241,7 +252,7 @@ export const HomePage = ({ navigateTo }: HomePageProps) => {
             </button>
           </div>
         </motion.section>
-      </motion.div>
+      </div>
     </>
   );
 };

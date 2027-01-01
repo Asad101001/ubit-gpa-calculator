@@ -45,7 +45,7 @@ function App() {
   const [currentView, setCurrentView] = useState<ViewType>(() => {
 
     const hash = window.location.hash;
-    if (hash === '#calculator' || hash === '#leaderboard') return 'calculator';
+    if (hash === '#calculator' || hash === '#target-advisor' || hash === '#analytics' || hash === '#leaderboard') return 'calculator';
     if (hash === '#results') return 'results';
     if (hash === '#profile') return 'profile';
     if (hash === '#terms') return 'terms';
@@ -66,9 +66,10 @@ function App() {
     const handleHashChange = () => {
       const hash = window.location.hash;
       if (hash === '#calculator') setCurrentView('calculator');
-      else if (hash === '#leaderboard') {
+      else if (hash === '#target-advisor' || hash === '#analytics' || hash === '#leaderboard') {
+        const targetId = hash.slice(1);
         setCurrentView('calculator');
-        setTimeout(() => document.getElementById('leaderboard')?.scrollIntoView({ behavior: 'smooth' }), 150);
+        setTimeout(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' }), 150);
         return;
       }
       else if (hash === '#results') setCurrentView('results');
@@ -517,7 +518,7 @@ function App() {
               />
             </div>
 
-            <main className="pb-32 sm:pb-24 pt-16 sm:pt-20">
+            <main id="main-content" tabIndex={-1} className="pb-32 sm:pb-24 pt-16 sm:pt-20 outline-none">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 <AnimatePresence mode="wait" initial={false}>
@@ -546,6 +547,34 @@ function App() {
                     </motion.div>
                   ) : currentView === 'calculator' ? (
                     <motion.div key="calculator" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="space-y-6 sm:space-y-10">
+                      <nav
+                        aria-label="Calculator sections"
+                        className="sticky top-14 sm:top-16 z-30 -mx-4 px-4 py-2 bg-white/95 backdrop-blur-md border-b-2 border-black/15 flex items-center gap-1.5 overflow-x-auto scrollbar-none"
+                      >
+                        {[
+                          { id: 'calculator', label: 'Marks' },
+                          { id: 'target-advisor', label: 'Target CGPA' },
+                          { id: 'analytics', label: 'Analytics' },
+                          { id: 'leaderboard', label: 'Leaderboard' },
+                        ].map((tab) => {
+                          const isCurrent = activeSection === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              onClick={() => document.getElementById(tab.id)?.scrollIntoView({ behavior: 'smooth' })}
+                              aria-current={isCurrent ? 'location' : undefined}
+                              className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-black border-2 whitespace-nowrap shrink-0 transition-all ${
+                                isCurrent
+                                  ? 'bg-[#801618] text-white border-black shadow-[2px_2px_0px_0px_#000]'
+                                  : 'bg-gray-100 text-gray-800 border-black/30 hover:border-black hover:bg-white'
+                              }`}
+                            >
+                              {tab.label}
+                            </button>
+                          );
+                        })}
+                      </nav>
                       <Suspense fallback={<ViewFallback />}>
                         <section id="calculator" className="space-y-4">
                           <div className="flex justify-between items-center pb-2 border-b-2 border-black/10">
