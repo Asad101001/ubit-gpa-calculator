@@ -16,7 +16,6 @@ function inlineCssPlugin(): Plugin {
           const linkRegex = new RegExp(`<link[^>]*rel=["']stylesheet["'][^>]*href=["']/${fileName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["'][^>]*>`, 'i');
           if (linkRegex.test(html)) {
             html = html.replace(linkRegex, `<style>${css}</style>`);
-            delete bundle[fileName];
           }
         }
       }
@@ -34,7 +33,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 600,
     modulePreload: {
       resolveDependencies(_filename, deps) {
-        return deps.filter((dep) => !dep.includes('vendor-pdf') && !dep.includes('vendor-charts'));
+        return deps.filter((dep) => !dep.includes('vendor-pdf') && !dep.includes('vendor-charts') && !dep.endsWith('.css'));
       },
     },
     rollupOptions: {

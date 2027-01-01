@@ -154,7 +154,7 @@ export const Analytics = ({
 
           <div className="w-full h-80 sm:h-96 min-h-[300px]">
             {chartData && chartData.some((d: any) => d.gpa > 0 || d.isFilled) ? (
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={chartData} margin={{ top: 15, right: 15, left: -20, bottom: 25 }}>
                   <XAxis dataKey="name" stroke="#000000" tick={{ fill: '#000000', fontSize: 11, fontWeight: 700 }} angle={-25} textAnchor="end" height={45} />
                   <YAxis domain={[0, 4]} ticks={[0, 1, 2, 3, 4]} stroke="#000000" tick={{ fill: '#000000', fontSize: 11, fontWeight: 700 }} />

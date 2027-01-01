@@ -129,7 +129,7 @@ export const ProfileInsights = ({ marks }: { marks: MarksRecord | null }) => {
             </div>
           </div>
           <div className="h-48 sm:h-56">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <LineChart data={chartData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.08)" />
                 <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 700 }} />
