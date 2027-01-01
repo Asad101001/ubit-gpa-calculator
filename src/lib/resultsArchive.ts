@@ -7,7 +7,7 @@ export interface MarksheetDocument {
   title: string;
   instructor: string;
   subInstructor?: string;
-  semester: 1 | 2 | 3;
+  semester: 1 | 2 | 3 | 4;
   filename: string;
   fileType: 'pdf' | 'excel';
   sizeKB: number;
