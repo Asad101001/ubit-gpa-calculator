@@ -22,7 +22,7 @@ Results/
 │   └── CS-361 Islamic Studies [Dr. Waqar Hussain].pdf
 ├── 2nd Semester/
 │   ├── CS-352 Object Oriented Concepts and Programming [Dr. Humera Tariq].pdf
-│   ├── CS-354 Digital Logic Design [Mr. Bari Ahmed].xls
+│   ├── CS-354 Digital Logic Design (Mr. Bari Ahmed).pdf
 │   ├── CS-356 Linear Algebra [Mr. Muhammad Huzaifa].pdf
 │   ├── CS-358 Discrete Structures [Ms. Maryam Feroze].pdf
 │   ├── CS-360 Communication and Presentation Skills [Mr. Sami-ul-Huda].pdf
@@ -54,7 +54,7 @@ Results/
 | Code | Course Title | Instructor | Format |
 | :--- | :--- | :--- | :---: |
 | **CS-352** | Object Oriented Concepts & Programming | Dr. Humera Tariq | PDF |
-| **CS-354** | Digital Logic Design | Mr. Bari Ahmed | XLS |
+| **CS-354** | Digital Logic Design | Mr. Bari Ahmed | PDF |
 | **CS-356** | Linear Algebra | Mr. Muhammad Huzaifa | PDF |
 | **CS-358** | Discrete Structures | Ms. Maryam Feroze | PDF |
 | **CS-360** | Communication & Presentation Skills | Mr. Sami-ul-Huda | PDF |
