@@ -39,7 +39,7 @@ export type ViewType = 'home' | 'calculator' | 'results' | 'profile' | 'terms' |
 
 
 function App() {
-  const { user, profile, initialize: initAuth } = useAuthStore();
+  const { user, profile, isLoading: isAuthLoading, fetchProfile, signOut, initialize: initAuth } = useAuthStore();
   
   const [currentView, setCurrentView] = useState<ViewType>(() => {
 
@@ -414,7 +414,7 @@ function App() {
         position="top-center"
         gutter={10}
         containerStyle={{
-          top: 24,
+          top: 72,
           zIndex: 99999
         }}
         toastOptions={{
@@ -540,7 +540,36 @@ function App() {
                   ) : currentView === 'profile' ? (
                     <div key="profile" className="page-enter">
                       <Suspense fallback={<ViewFallback />}>
-                        {user && profile ? <ProfilePage /> : <AuthGate />}
+                        {isAuthLoading ? (
+                          <ViewFallback />
+                        ) : user && profile ? (
+                          <ProfilePage />
+                        ) : user && !profile ? (
+                          <div className="max-w-md mx-auto my-16 p-6 bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000] text-center space-y-4">
+                            <h2 className="text-lg font-black text-black uppercase tracking-tight">Couldn&apos;t load your profile</h2>
+                            <p className="text-xs font-medium text-gray-600">
+                              You are signed in as <span className="font-mono font-bold text-black">{user.email}</span>, but your profile record didn&apos;t load.
+                            </p>
+                            <div className="flex items-center justify-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => fetchProfile(user.id)}
+                                className="px-4 py-2 bg-[#801618] hover:bg-[#9b1b1e] text-white text-xs font-black rounded-lg border-2 border-black shadow-[2px_2px_0px_0px_#000]"
+                              >
+                                Retry
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => { await signOut(); navigateTo('home'); }}
+                                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-black text-xs font-black rounded-lg border-2 border-black shadow-[2px_2px_0px_0px_#000]"
+                              >
+                                Sign Out
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <AuthGate />
+                        )}
                       </Suspense>
                     </div>
                   ) : currentView === 'calculator' ? (

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, LogIn, UserPlus, Mail, Lock, User, Hash, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
+import { supabase } from '../lib/supabase';
 import { useEscapeKey } from '../lib/useEscapeKey';
 
 export const AuthModal = () => {
@@ -240,7 +241,31 @@ export const AuthModal = () => {
                 <div className="text-left">
                   <div className="flex justify-between items-center mb-1.5">
                     <label className="block text-textMuted text-[11px] font-bold uppercase tracking-wider">Password</label>
-                    {showPasswordHint && <span className="text-[11px] text-red-500 font-bold">Min 6 characters</span>}
+                    {showPasswordHint ? (
+                      <span className="text-[11px] text-red-500 font-bold">Min 6 characters</span>
+                    ) : !isSignUp ? (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setError('');
+                          setSuccess('');
+                          if (!email || !email.includes('@')) {
+                            setError('Enter your email address above first, then click Forgot password.');
+                            return;
+                          }
+                          setIsSubmitting(true);
+                          const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+                            redirectTo: `${window.location.origin}/reset-password`,
+                          });
+                          setIsSubmitting(false);
+                          if (resetErr) setError(resetErr.message || 'Could not send password reset email.');
+                          else setSuccess('Password reset email sent! Check your inbox.');
+                        }}
+                        className="text-[11px] font-bold text-[#801618] hover:underline"
+                      >
+                        Forgot password?
+                      </button>
+                    ) : null}
                   </div>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-textMuted/50 w-4 h-4" />

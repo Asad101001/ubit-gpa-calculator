@@ -335,7 +335,7 @@ export const StudentResultCard = ({
             className={`${btnBase} ${canViewMarks ? 'bg-black hover:bg-gray-800 text-white' : 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'}`}
           >
             <Calculator size={15} strokeWidth={2.5} />
-            <span>Load into Calculator</span>
+            <span className="whitespace-nowrap">Load in Calculator</span>
           </button>
 
           <button

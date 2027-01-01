@@ -1,4 +1,20 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { Component, useState, useEffect, useMemo, lazy, Suspense, type ReactNode } from 'react';
+
+class InsightsErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
+  static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch(err: unknown) { console.error('ProfileInsights error:', err); }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="p-4 rounded-xl border-2 border-dashed border-black/30 bg-gray-50 text-center text-xs font-bold text-gray-600">
+          Academic insights chart is temporarily unavailable. Your marks below are unaffected.
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, ShieldCheck, LogOut, Edit3, Check, X, Loader2, Users, ChevronDown, ArrowLeft, Search, Trash2, Download, Eye, EyeOff, Mail, RefreshCw, BarChart3 } from 'lucide-react';
 
@@ -49,14 +65,15 @@ export const ProfilePage = () => {
   const canEditMarks = isAdmin || isOwner;
 
   useEffect(() => {
+    let active = true;
     const fetchStudentData = async () => {
       // Admin can either select a profile user OR type a custom seat no
       const targetSeatNo = (adminSelectedUser
         ? adminSelectedUser.seat_no
         : adminCustomSeatNo || profile?.seat_no || '')?.toUpperCase().trim();
-      if (!targetSeatNo) { setStudentData(null); setIsLoadingData(false); return; }
+      if (!targetSeatNo) { if (active) { setStudentData(null); setIsLoadingData(false); } return; }
       
-      setIsLoadingData(true);
+      if (active) setIsLoadingData(true);
       try {
         // For the authenticated owner / admin: fetch directly from Supabase
         // so that privacy-masked API response never hides the owner's own marks
@@ -69,8 +86,7 @@ export const ProfilePage = () => {
         if (!error && rows) {
           const mapped: Record<string, any> = { 'Seat No': rows.seat_no, 'Name': rows.name };
           SUBJECTS_META.forEach(sub => { if (rows[sub.id] !== undefined) mapped[sub.id] = rows[sub.id]; });
-          setStudentData(mapped);
-          setIsLoadingData(false);
+          if (active) { setStudentData(mapped); setIsLoadingData(false); }
           return;
         }
 
@@ -93,10 +109,10 @@ export const ProfilePage = () => {
         } catch {
           // API unreachable
         }
-        if (resultsData) {
-          const match = resultsData.find((row: any) => String(row.seat_no).toUpperCase().trim() === targetSeatNo);
+        if (resultsData && active) {
+          const match = resultsData.find((row: any) => String(row.seat_no ?? row['Seat No'] ?? '').toUpperCase().trim() === targetSeatNo);
           if (match) {
-            const mapped: Record<string, any> = { 'Seat No': match.seat_no, 'Name': match.name };
+            const mapped: Record<string, any> = { 'Seat No': match.seat_no ?? match['Seat No'], 'Name': match.name ?? match['Name'] };
             SUBJECTS_META.forEach(sub => { if (match[sub.id] !== undefined) mapped[sub.id] = match[sub.id]; });
             setStudentData(mapped);
           } else {
@@ -104,9 +120,10 @@ export const ProfilePage = () => {
           }
         }
       } catch (e) { console.error('Failed to fetch student data:', e); }
-      setIsLoadingData(false);
+      if (active) setIsLoadingData(false);
     };
     fetchStudentData();
+    return () => { active = false; };
   }, [profile?.seat_no, adminSelectedUser, adminCustomSeatNo]);
 
 
@@ -215,7 +232,12 @@ export const ProfilePage = () => {
     if (!isAdmin) return;
     setIsLoadingAdmin(true);
     try {
-      const { data, error } = await supabase.from('profiles').select('*').order('updated_at', { ascending: false, nullsFirst: false });
+      let { data, error } = await supabase.from('profiles').select('*').order('updated_at', { ascending: false, nullsFirst: false });
+      if (error) {
+        const fallback = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
+        data = fallback.data;
+        error = fallback.error;
+      }
       if (!error && data) setAdminUsers(data as Profile[]);
       const { data: logs } = await supabase
         .from('mark_audit_log')
@@ -342,7 +364,7 @@ export const ProfilePage = () => {
   const smallBox = { boxShadow: '3px 3px 0px 0px #801618' };
 
   return (
-    <section className="pt-4 sm:pt-8 pb-12 animate-in fade-in duration-500 space-y-6">
+    <section className="pt-4 sm:pt-8 pb-12 space-y-6">
       <button 
         onClick={() => window.location.hash = ''} 
         className="group flex items-center gap-2 mb-2 px-4 py-2 bg-black text-white hover:bg-brand-500 rounded-sm font-black uppercase tracking-wider text-xs transition-colors border-2 border-black w-fit shadow-[3px_3px_0px_0px_#801618]"
@@ -352,8 +374,7 @@ export const ProfilePage = () => {
       </button>
 
       {/* Profile Header */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-        className="bg-surface border-[2.5px] border-black rounded-sm p-6 sm:p-8" style={brutalistBox}>
+      <div className="bg-surface border-[2.5px] border-black rounded-sm p-6 sm:p-8" style={brutalistBox}>
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex items-start gap-4">
             <div className="w-14 h-14 sm:w-16 sm:h-16 bg-black text-white rounded-sm flex items-center justify-center text-xl sm:text-2xl font-black uppercase shrink-0 border-2 border-black" style={smallBox}>
@@ -375,11 +396,10 @@ export const ProfilePage = () => {
             <LogOut size={14} /> Sign Out
           </button>
         </div>
-      </motion.div>
+      </div>
 
       {/* Privacy & Visibility Settings */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-        className="bg-surface border-[2.5px] border-black rounded-xl p-5 sm:p-7 shadow-[4px_4px_0px_0px_#000]">
+      <div className="bg-surface border-[2.5px] border-black rounded-xl p-5 sm:p-7 shadow-[4px_4px_0px_0px_#000]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -425,15 +445,14 @@ export const ProfilePage = () => {
             )}
           </button>
         </div>
-      </motion.div>
+      </div>
 
 
       {/* Academic Data */}
       {isLoadingData ? (
         <div className="flex justify-center items-center h-48"><div className="animate-spin w-8 h-8 border-4 border-black border-t-transparent rounded-full" /></div>
       ) : studentData ? (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-          className="bg-surface border-[2.5px] border-black rounded-sm p-6 sm:p-8" style={brutalistBox}>
+        <div className="bg-surface border-[2.5px] border-black rounded-sm p-6 sm:p-8" style={brutalistBox}>
           <div className="flex items-center justify-between mb-6">
             <div>
               <h3 className="text-lg font-black text-textMain uppercase tracking-wider flex items-center gap-2">
@@ -467,13 +486,15 @@ export const ProfilePage = () => {
           </div>
 
           <div className="mb-8">
-            <Suspense fallback={
-              <div className="h-48 rounded-2xl border-2 border-black bg-gray-100 animate-pulse flex items-center justify-center text-xs font-black uppercase tracking-wider text-gray-500">
-                Loading Insights…
-              </div>
-            }>
-              <ProfileInsights marks={studentData} />
-            </Suspense>
+            <InsightsErrorBoundary>
+              <Suspense fallback={
+                <div className="h-48 rounded-2xl border-2 border-black bg-gray-100 animate-pulse flex items-center justify-center text-xs font-black uppercase tracking-wider text-gray-500">
+                  Loading Insights…
+                </div>
+              }>
+                <ProfileInsights marks={studentData} />
+              </Suspense>
+            </InsightsErrorBoundary>
           </div>
 
           {DB_SEMESTERS.map(({ sem }) => (
@@ -542,7 +563,7 @@ export const ProfilePage = () => {
               <p className="text-xs text-textMuted"><ShieldCheck size={14} className="inline mr-1 -mt-0.5" />Contact the admin to get <span className="font-bold text-textMain">verified</span> and enable mark editing.</p>
             </div>
           )}
-        </motion.div>
+        </div>
       ) : (
         <div className="bg-surface border-[2.5px] border-black rounded-sm p-8 text-center" style={brutalistBox}>
           <p className="text-textMuted font-medium">{profile.seat_no ? `No results found for ${profile.seat_no}.` : 'No seat number linked.'}</p>
@@ -551,8 +572,7 @@ export const ProfilePage = () => {
 
       {/* Admin Panel */}
       {isAdmin && (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-          className="bg-surface border-[2.5px] border-black rounded-sm overflow-hidden" style={brutalistBox}>
+        <div className="bg-surface border-[2.5px] border-black rounded-sm overflow-hidden" style={brutalistBox}>
           <button onClick={() => { setIsAdminPanelOpen(!isAdminPanelOpen); if (!isAdminPanelOpen && adminUsers.length === 0) fetchAdminUsers(); }}
             className="w-full flex items-center justify-between p-6 sm:p-8 hover:bg-surfaceHighlight/30 transition-colors">
             <h3 className="text-lg font-black text-textMain uppercase tracking-wider flex items-center gap-2">
@@ -749,7 +769,7 @@ export const ProfilePage = () => {
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.div>
+        </div>
       )}
     </section>
   );

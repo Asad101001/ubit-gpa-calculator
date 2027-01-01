@@ -16,7 +16,7 @@ const SEM_CHART_COLORS: Record<string, { fill: string; label: string }> = {
   'Sem 5': { fill: '#2563eb', label: 'Semester 5' },
 };
 
-export const MetricCard = ({ title, value, subtitle, icon: Icon, highlight = false }: any) => (
+export const MetricCard = ({ title, value, subtitle, icon: Icon, highlight = false, decimals = 2 }: any) => (
   <motion.div 
     initial={{ opacity: 0, y: 15 }}
     whileInView={{ opacity: 1, y: 0 }}
@@ -38,7 +38,7 @@ export const MetricCard = ({ title, value, subtitle, icon: Icon, highlight = fal
       <div className="flex items-baseline gap-2">
         <span className={`text-3xl sm:text-5xl font-black font-mono tracking-tight ${highlight ? 'text-white' : 'text-textMain'}`}>
           {typeof value === 'number' || (!isNaN(parseFloat(value)) && isFinite(Number(value))) ? (
-            <AnimatedCounter value={value} decimals={2} />
+            <AnimatedCounter value={value} decimals={decimals} />
           ) : (
             value
           )}
@@ -127,7 +127,7 @@ export const Analytics = ({
 
           <MetricCard title="Best Performing Course" value={bestCourse.gp.toFixed(1)} subtitle={bestCourse.name} icon={TrendingUp} />
           <MetricCard title="Needs Improvement" value={worstCourse.gp.toFixed(1)} subtitle={worstCourse.name} icon={TrendingDown} />
-          <MetricCard title="Total Credits Taken" value={String(totalCreditsTaken)} subtitle={`Across ${semestersTouched} Semester${semestersTouched === 1 ? '' : 's'}`} icon={BookOpen} />
+          <MetricCard title="Total Credits Taken" value={String(totalCreditsTaken)} subtitle={`Across ${semestersTouched} Semester${semestersTouched === 1 ? '' : 's'}`} icon={BookOpen} decimals={0} />
         </div>
 
         {/* Full-width Course by Course Bar Chart */}
