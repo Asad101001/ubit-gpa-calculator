@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Home, User, LogOut, Shield, ChevronDown, Calculator, Table, Share2 } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import type { ViewType } from '../App';
@@ -149,16 +148,11 @@ export const Header = ({ currentView, navigateTo }: { currentView: ViewType, nav
                 <ChevronDown size={12} className={`transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
-              <AnimatePresence>
-                {isDropdownOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.95 }}
-                    transition={{ duration: 0.15 }}
+              {isDropdownOpen && (
+                  <div
                     role="menu"
                     aria-label="Account options"
-                    className="absolute right-0 mt-2 w-52 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_0px_#000] overflow-hidden z-50"
+                    className="absolute right-0 mt-2 w-52 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_0px_#000] overflow-hidden z-50 page-enter"
                   >
                     <div className="px-3.5 py-2.5 border-b border-gray-200 bg-rose-50/70">
                       <p className="text-xs font-black text-black truncate">{profile.full_name}</p>
@@ -188,9 +182,8 @@ export const Header = ({ currentView, navigateTo }: { currentView: ViewType, nav
                         Sign Out
                       </button>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
             </div>
           ) : (
             <button

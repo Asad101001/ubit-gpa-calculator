@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Copy, ExternalLink, MessageCircle, Send, Share2, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import {
@@ -64,17 +63,12 @@ export const ShareCardPopover = ({ isOpen, onClose }: ShareCardPopoverProps) => 
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
+    isOpen ? (
+        <div
           ref={panelRef}
           role="dialog"
           aria-label="Share UBIT Portal"
-          initial={{ opacity: 0, y: 8, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 6, scale: 0.97 }}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
-          className="fixed sm:absolute right-3 sm:right-0 top-16 sm:top-full sm:mt-2 w-[calc(100vw-1.5rem)] max-w-xs sm:w-80 bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000] z-[120] overflow-hidden"
+          className="fixed sm:absolute right-3 sm:right-0 top-16 sm:top-full sm:mt-2 w-[calc(100vw-1.5rem)] max-w-xs sm:w-80 bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000] z-[120] overflow-hidden page-enter"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-3.5 py-2.5 bg-black text-white border-b-2 border-black">
@@ -173,8 +167,7 @@ export const ShareCardPopover = ({ isOpen, onClose }: ShareCardPopoverProps) => 
               </button>
             )}
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        </div>
+    ) : null
   );
 };

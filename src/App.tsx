@@ -1,5 +1,4 @@
 import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Toaster, toast } from 'react-hot-toast';
 import { RotateCcw } from 'lucide-react';
 
@@ -521,9 +520,8 @@ function App() {
             <main id="main-content" tabIndex={-1} className="pb-32 sm:pb-24 pt-16 sm:pt-20 outline-none">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-                <AnimatePresence mode="wait" initial={false}>
-                  {currentView === 'home' ? (
-                    <motion.div key="home" initial={false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+                {currentView === 'home' ? (
+                    <div key="home">
                       <HomePage
                         navigateTo={navigateTo}
                         gpa1={gpa1}
@@ -537,16 +535,16 @@ function App() {
                           Object.values(sem5Grades).some(v => v !== '')
                         }
                       />
-                    </motion.div>
+                    </div>
 
                   ) : currentView === 'profile' ? (
-                    <motion.div key="profile" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+                    <div key="profile" className="page-enter">
                       <Suspense fallback={<ViewFallback />}>
                         {user && profile ? <ProfilePage /> : <AuthGate />}
                       </Suspense>
-                    </motion.div>
+                    </div>
                   ) : currentView === 'calculator' ? (
-                    <motion.div key="calculator" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="space-y-6 sm:space-y-10">
+                    <div key="calculator" className="space-y-6 sm:space-y-10 page-enter">
                       <nav
                         aria-label="Calculator sections"
                         className="sticky top-14 sm:top-16 z-30 -mx-4 px-4 py-2 bg-white/95 backdrop-blur-md border-b-2 border-black/15 flex items-center gap-1.5 overflow-x-auto scrollbar-none"
@@ -625,10 +623,10 @@ function App() {
                           hasSubmitted={hasSubmitted}
                         />
                       </Suspense>
-                    </motion.div>
+                    </div>
                   ) : (
                     /* Results View — open to everyone, auth only needed to edit */
-                    <motion.div key="results" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+                    <div key="results" className="page-enter">
                       <Suspense fallback={<ViewFallback />}>
                         <ResultsPortal
                           onPrefill={(s1: Record<string, number | ''>, s2: Record<string, number | ''>, s3?: Record<string, number | ''>, s4?: Record<string, number | ''>) => {
@@ -641,10 +639,8 @@ function App() {
                           }}
                         />
                       </Suspense>
-                    </motion.div>
+                    </div>
                   )}
-
-                </AnimatePresence>
               </div>
             </main>
 

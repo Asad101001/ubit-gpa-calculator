@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { OFFICIAL_MARKSHEETS } from '../lib/resultsArchive';
-import { motion } from 'framer-motion';
 import { 
   Calculator, Table, User, Target, 
   BookOpen, ArrowRight, FileText, FileSpreadsheet 
@@ -8,7 +7,7 @@ import {
 
 import type { ViewType } from '../App';
 import { useAuthStore } from '../store/useAuthStore';
-import { OfficialMarksheetsModal } from './OfficialMarksheetsModal';
+const OfficialMarksheetsModal = lazy(() => import('./OfficialMarksheetsModal').then(m => ({ default: m.OfficialMarksheetsModal })));
 
 interface HomePageProps {
   navigateTo: (view: ViewType) => void;
@@ -22,17 +21,16 @@ export const HomePage = ({ navigateTo, cgpa, hasGrades }: HomePageProps) => {
   const { user, profile, openAuthModal } = useAuthStore();
   const [isMarksheetsModalOpen, setIsMarksheetsModalOpen] = useState(false);
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 16 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' as const } }
-  };
-
   return (
     <>
-      <OfficialMarksheetsModal
-        isOpen={isMarksheetsModalOpen}
-        onClose={() => setIsMarksheetsModalOpen(false)}
-      />
+      {isMarksheetsModalOpen && (
+        <Suspense fallback={null}>
+          <OfficialMarksheetsModal
+            isOpen={isMarksheetsModalOpen}
+            onClose={() => setIsMarksheetsModalOpen(false)}
+          />
+        </Suspense>
+      )}
 
       <div className="space-y-6 sm:space-y-12 pb-8">
         {/* ── 1. HERO SECTION (Unblocked initial paint for instant LCP) ── */}
@@ -120,7 +118,7 @@ export const HomePage = ({ navigateTo, cgpa, hasGrades }: HomePageProps) => {
         )}
 
         {/* ── 2. FOUR MAIN MODULE CARDS ── */}
-        <motion.section variants={itemVariants} initial="hidden" animate="show" className="space-y-3">
+        <section className="space-y-3 page-enter">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#801618]" />
             <h2 className="text-xs font-black font-mono uppercase tracking-wider text-textMuted">
@@ -206,10 +204,10 @@ export const HomePage = ({ navigateTo, cgpa, hasGrades }: HomePageProps) => {
               );
             })}
           </div>
-        </motion.section>
+        </section>
 
         {/* ── 3. OFFICIAL UNIVERSITY MARKSHEET ARCHIVE FEATURE ── */}
-        <motion.section variants={itemVariants} initial="hidden" animate="show" className="space-y-3">
+        <section className="space-y-3 page-enter">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-500" />
@@ -251,7 +249,7 @@ export const HomePage = ({ navigateTo, cgpa, hasGrades }: HomePageProps) => {
               <ArrowRight size={15} strokeWidth={2.5} />
             </button>
           </div>
-        </motion.section>
+        </section>
       </div>
     </>
   );

@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Lock, UserPlus, LogIn, Eye } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 
@@ -7,12 +6,7 @@ export const AuthGate = () => {
 
   return (
     <section className="pt-8 sm:pt-16 pb-12">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="max-w-2xl mx-auto text-center"
-      >
+      <div className="max-w-2xl mx-auto text-center page-enter">
         {/* Blurred preview bars */}
         <div className="relative mb-10 overflow-hidden rounded-sm border-[2.5px] border-black" style={{ boxShadow: '5px 5px 0px 0px #000000, 9px 9px 0px 0px rgb(230, 180, 0)' }}>
           <div className="bg-surface p-6 sm:p-8 relative">
@@ -71,22 +65,19 @@ export const AuthGate = () => {
             { icon: Eye, title: 'View Results', desc: 'Access all semester marks & transcripts' },
             { icon: Lock, title: 'Privacy Controls', desc: 'Choose who sees your results' },
             { icon: UserPlus, title: 'Edit Marks', desc: 'Verified users can update their data' },
-          ].map((item, i) => (
-            <motion.div
+          ].map((item) => (
+            <div
               key={item.title}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 + i * 0.1 }}
               className="p-4 bg-surface border-2 border-black rounded-sm text-left"
               style={{ boxShadow: '3px 3px 0px 0px rgba(0,0,0,0.1)' }}
             >
               <item.icon size={20} className="text-textMuted mb-2" />
               <h4 className="font-bold text-textMain text-sm uppercase tracking-wider">{item.title}</h4>
               <p className="text-textMuted text-xs mt-1">{item.desc}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };
