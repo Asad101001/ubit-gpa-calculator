@@ -208,6 +208,29 @@ export const OFFICIAL_MARKSHEETS: MarksheetDocument[] = [
     sizeKB: 1178,
     url: '/results/3rd%20Semester/CS-461%20Urdu%20[Mr.%20M.%20Salman].pdf',
   },
+  // ── SEMESTER 4 ──
+  {
+    id: 'cs456',
+    code: 'CS-456',
+    title: 'Theory of Automata',
+    instructor: 'Ms. Madiha Khurram',
+    semester: 4,
+    filename: 'CS-456 Theory of Automata (Ms. Madiha Khurram).pdf',
+    fileType: 'pdf',
+    sizeKB: 257,
+    url: '/results/4th%20Semester/CS-456%20Theory%20of%20Automata%20(Ms.%20Madiha%20Khurram).pdf',
+  },
+  {
+    id: 'cs462',
+    code: 'CS-462',
+    title: 'Introduction to Management',
+    instructor: 'Ms. Ayema Nighat Lodhi',
+    semester: 4,
+    filename: 'CS-462 Introduction to Management (Ms. Ayema Lodhi).pdf',
+    fileType: 'pdf',
+    sizeKB: 129,
+    url: '/results/4th%20Semester/CS-462%20Introduction%20to%20Management%20(Ms.%20Ayema%20Lodhi).pdf',
+  },
 ];
 
 export function getMarksheetBySubject(subjectIdOrCode: string): MarksheetDocument | undefined {

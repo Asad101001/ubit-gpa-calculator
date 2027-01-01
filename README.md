@@ -92,7 +92,7 @@ flowchart LR
 | **PDF Transcript Export** | Ink-friendly A4 single-page PDF generated 100% client-side | Lazy-loaded `vendor-pdf` (`jsPDF` + `jspdf-autotable`) |
 | **Class Leaderboard** | Server-computed CGPA & `gpa1`–`gpa4` standings | Verified-only writes; auto-removed when account goes private |
 | **Admin Observability** | `profiles.created_at` / `updated_at` timestamps + `mark_audit_log` | Locked behind PostgreSQL `public.is_admin()` RLS |
-| **Marksheets Archive** | Scanned department marksheets for Semesters 1–3 | Catalogued in [`docs/RESULTS_ARCHIVE.md`](docs/RESULTS_ARCHIVE.md) |
+| **Marksheets Archive** | Scanned department marksheets for Semesters 1–4 | Catalogued in [`docs/RESULTS_ARCHIVE.md`](docs/RESULTS_ARCHIVE.md) |
 
 ## Performance & Quality Snapshot
 

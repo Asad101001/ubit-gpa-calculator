@@ -78,7 +78,7 @@ export const OfficialMarksheetsModal = ({ isOpen, onClose, initialSemester = 'al
             {/* Controls Bar: Semester Filters & Search */}
             <div className="p-4 sm:p-5 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-                {(['all', 1, 2, 3] as const).map((sem) => (
+                {(['all', 1, 2, 3, 4] as const).map((sem) => (
                   <button
                     key={sem}
                     onClick={() => setSelectedSem(sem)}
